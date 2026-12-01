@@ -1,18 +1,196 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import homeStyles from '../styles/Home.module.css';
 import styles from '../styles/Education.module.css';
-import workStyles from '../styles/Work.module.css';
+import { educationEntries } from '../lib/education';
+import { COURSE_STATUSES } from '../lib/coursework';
+
+const STATUS_LABELS = {
+  [COURSE_STATUSES.COMPLETED]: 'Completed',
+  [COURSE_STATUSES.IN_PROGRESS]: 'In Progress',
+  [COURSE_STATUSES.UPCOMING]: 'Upcoming',
+};
+
+function CredentialLink({ credential }) {
+  if (!credential) return null;
+
+  return (
+    <a
+      href={credential.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={styles.eduLink}
+    >
+      {credential.label}
+      <Image src="/leave-website.svg" alt="" width={24} height={16} unoptimized />
+    </a>
+  );
+}
+
+function CertificatePreview({ entry }) {
+  const { credential } = entry;
+
+  if (!credential) return null;
+
+  return (
+    <section className={styles.certificateSection} aria-labelledby={`${entry.id}-certificate-heading`}>
+      <div className={styles.certificateSectionHeader}>
+        <h3 id={`${entry.id}-certificate-heading`} className={styles.certificateSectionTitle}>
+          Certificate Preview
+        </h3>
+        <CredentialLink credential={credential} />
+      </div>
+
+      <div className={styles.certificatePreview}>
+        <div className={styles.certificateAccent} aria-hidden="true" />
+        <div className={styles.certificateMark}>
+          <Image
+            src={credential.previewImage}
+            alt={credential.previewImageAlt}
+            width={220}
+            height={220}
+            className={styles.certificateImage}
+          />
+        </div>
+        <div className={styles.certificateCopy}>
+          <span className={styles.certificateEyebrow}>Verified credential</span>
+          <h4 className={styles.certificateName}>{entry.name}</h4>
+          <p className={styles.certificateIssuer}>Issued by {credential.issuer}</p>
+          <p className={styles.certificateDate}>{entry.date}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CourseworkList({ categories, scrollRef }) {
+  const courses = categories.flatMap((category) => category.courses);
+  const courseworkSummary = courses.reduce(
+    (summary, course) => {
+      summary[course.status] += 1;
+      return summary;
+    },
+    {
+      [COURSE_STATUSES.COMPLETED]: 0,
+      [COURSE_STATUSES.IN_PROGRESS]: 0,
+      [COURSE_STATUSES.UPCOMING]: 0,
+    }
+  );
+
+  return (
+    <div className={styles.courseworkSection}>
+      <div className={styles.courseworkHeader}>
+        <div>
+          <h3 className={styles.courseworkTitle}>Academic Coursework</h3>
+          <p className={styles.courseworkSummary}>
+            {courseworkSummary[COURSE_STATUSES.COMPLETED]} Completed
+            <span aria-hidden="true"> · </span>
+            {courseworkSummary[COURSE_STATUSES.IN_PROGRESS]} In Progress
+            <span aria-hidden="true"> · </span>
+            {courseworkSummary[COURSE_STATUSES.UPCOMING]} Upcoming
+          </p>
+        </div>
+        <span className={styles.courseCount}>{courses.length} courses</span>
+      </div>
+
+      <div ref={scrollRef} className={styles.courseworkScroll} tabIndex="0">
+        {categories.map((category) => (
+          <section key={category.name} className={styles.courseCategory}>
+            <h4 className={styles.courseCategoryTitle}>{category.name}</h4>
+            <ul className={styles.courseList}>
+              {category.courses.map((course) => (
+                <li
+                  key={course.code}
+                  className={styles.courseItem}
+                  aria-label={`${course.code}, ${course.name}, ${STATUS_LABELS[course.status]}`}
+                >
+                  <span className={styles.courseCode}>{course.code}</span>
+                  <span className={styles.courseName}>{course.name}</span>
+                  {course.status !== COURSE_STATUSES.COMPLETED && (
+                    <span
+                      className={`${styles.courseStatus} ${
+                        course.status === COURSE_STATUSES.IN_PROGRESS
+                          ? styles.courseStatusInProgress
+                          : styles.courseStatusUpcoming
+                      }`}
+                    >
+                      {STATUS_LABELS[course.status]}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function EducationDetail({ entry, scrollRef, mobile = false }) {
+  const hasCoursework = entry.coursework.length > 0;
+
+  return (
+    <article
+      className={`${styles.detailPanel} ${mobile ? styles.mobileDetailPanel : ''}`}
+      aria-label={`${entry.name} details`}
+    >
+      <div key={entry.id} className={styles.detailContent}>
+        <header className={styles.detailHeader}>
+          <Image
+            src={entry.logo}
+            alt={entry.logoAlt}
+            width={112}
+            height={112}
+            className={styles.detailLogo}
+          />
+          <div className={styles.detailIdentity}>
+            <h2 className={styles.detailName}>{entry.name}</h2>
+            {entry.qualifications.map((qualification) => (
+              <p key={qualification} className={styles.detailQualification}>
+                {qualification}
+              </p>
+            ))}
+            {(entry.date || entry.academicStatus) && (
+              <p className={styles.detailDate}>
+                {[entry.date, entry.academicStatus].filter(Boolean).join(' · ')}
+              </p>
+            )}
+          </div>
+        </header>
+
+        {hasCoursework && (
+          <CourseworkList categories={entry.coursework} scrollRef={scrollRef} />
+        )}
+        {!hasCoursework && entry.credential && <CertificatePreview entry={entry} />}
+      </div>
+    </article>
+  );
+}
 
 export default function Education() {
+  const [selectedId, setSelectedId] = useState(educationEntries[0].id);
+  const desktopScrollRef = useRef(null);
+  const mobileScrollRef = useRef(null);
+
+  const selectedEntry = useMemo(
+    () => educationEntries.find((entry) => entry.id === selectedId) || educationEntries[0],
+    [selectedId]
+  );
+
+  useEffect(() => {
+    if (desktopScrollRef.current) desktopScrollRef.current.scrollTop = 0;
+    if (mobileScrollRef.current) mobileScrollRef.current.scrollTop = 0;
+  }, [selectedId]);
+
   return (
     <div id="education" className={homeStyles.layer}>
-      <div className={workStyles.workContainer}>
+      <div className={styles.educationContainer}>
         <div className={homeStyles.containerTitleRow}>
           <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
             <Image
               src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/education.png"
-              alt="educationIcon"
+              alt="Education"
               width={150}
               height={150}
               className={homeStyles.sectionTitleIcon}
@@ -21,125 +199,74 @@ export default function Education() {
           <h1 className={homeStyles.sectionTitle}>Education</h1>
         </div>
 
-        {/* University of Ottawa (Current) */}
-        <div className={workStyles.workCompany}>
-          <div className={workStyles.workCompanyHeader}>
-            <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
-              <Image
-                src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/uottawa.png"
-                alt="University of Ottawa logo"
-                width={150}
-                height={150}
-                className={workStyles.workLogo}
-              />
-            </Suspense>
-            <div className={workStyles.workInfo}>
-              <h2 className="itemLevel1">Honours BSc Computer Science</h2>
-              <h2 className="itemLevel1">Postgraduate Microprogram in Cybersecurity</h2>
-              <h3 className="itemLevel2">University of Ottawa</h3>
-              <p className="itemLevel3">Sep 2024 – Sep 2027</p>
-            </div>
-          </div>
-        </div>
+        <div className={styles.educationLayout}>
+          <div className={styles.educationNav} aria-label="Education entries">
+            {educationEntries.map((entry) => {
+              const isSelected = entry.id === selectedId;
 
-        {/* Algonquin College */}
-        <div className={workStyles.workCompany}>
-          <div className={workStyles.workCompanyHeader}>
-            <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
-              <Image
-                src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/algonquin.png"
-                alt="AlgonquinLogo"
-                width={150}
-                height={150}
-                className={workStyles.workLogo}
-              />
-            </Suspense>
-            <div className={workStyles.workInfo}>
-              <h2 className="itemLevel1">Mobile Application Design & Development</h2>
-              <h3 className="itemLevel2">Algonquin College</h3>
-              <p className="itemLevel3">Sep 2019 – Apr 2022</p>
-            </div>
-          </div>
-        </div>
+              return (
+                <React.Fragment key={entry.id}>
+                  <button
+                    type="button"
+                    className={`${styles.educationCard} ${isSelected ? styles.educationCardSelected : ''}`}
+                    onClick={() => setSelectedId(entry.id)}
+                    aria-pressed={isSelected}
+                    aria-expanded={isSelected}
+                  >
+                    <Image
+                      src={entry.logo}
+                      alt=""
+                      width={72}
+                      height={72}
+                      className={styles.cardLogo}
+                    />
+                    <span className={styles.cardText}>
+                      <span className={styles.cardName}>{entry.cardLabel}</span>
+                      {entry.qualifications.map((qualification) => (
+                        <span key={qualification} className={styles.cardQualification}>
+                          {qualification}
+                        </span>
+                      ))}
+                      {(entry.date || entry.academicStatus) && (
+                        <span className={styles.cardDate}>
+                          {[entry.date, entry.academicStatus].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
+                    </span>
+                    <svg
+                      className={styles.cardChevron}
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m9 6 6 6-6 6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
 
-        {/* Google Cybersecurity Specialization */}
-        <div className={workStyles.workCompany}>
-          <div className={workStyles.workCompanyHeader}>
-            <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
-              <Image
-                src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/google.jpg"
-                alt="GoogleLogo"
-                width={150}
-                height={150}
-                className={workStyles.workLogo}
-              />
-            </Suspense>
-            <div className={workStyles.workInfo}>
-              <h2 className="itemLevel1">Google Cybersecurity Specialization</h2>
-              <p className="itemLevel3">Issued Jan 2025</p>
-              <a
-                href="https://coursera.org/share/5b806dc8790c26727c4f81e2d6a0f89c"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.eduLink}
-              >
-                Credential <Image src="/leave-website.svg" alt="external link" width={24} height={16} unoptimized />
-              </a>
-            </div>
+                  {isSelected && (
+                    <div className={styles.mobileDetail}>
+                      <EducationDetail
+                        entry={entry}
+                        scrollRef={mobileScrollRef}
+                        mobile
+                      />
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
-        </div>
 
-        {/* AWS Certified Cloud Practitioner */}
-        <div className={workStyles.workCompany}>
-          <div className={workStyles.workCompanyHeader}>
-            <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
-              <Image
-                src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/aws.jpg"
-                alt="AWSLogo"
-                width={150}
-                height={150}
-                className={workStyles.workLogo}
-              />
-            </Suspense>
-            <div className={workStyles.workInfo}>
-              <h2 className="itemLevel1">AWS Certified Cloud Practitioner</h2>
-              <p className="itemLevel3">Issued Oct 2023 – Expires Oct 2026</p>
-              <a
-                href="https://www.credly.com/badges/c2c6ded9-a3f6-4461-9618-7ead3a2d43f9/linked_in_profile"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.eduLink}
-              >
-                Credential <Image src="/leave-website.svg" alt="external link" width={24} height={16} unoptimized />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* OpenCV for Beginners */}
-        <div className={workStyles.workCompany}>
-          <div className={workStyles.workCompanyHeader}>
-            <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
-              <Image
-                src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/openCV.png"
-                alt="OpenCVLogo"
-                width={150}
-                height={150}
-                className={workStyles.workLogo}
-              />
-            </Suspense>
-            <div className={workStyles.workInfo}>
-              <h2 className="itemLevel1">OpenCV for Beginners</h2>
-              <p className="itemLevel3">Issued May 2023</p>
-              <a
-                href="https://courses.opencv.org/certificates/f15b061ca3b24324b49cd000d15a2e40"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.eduLink}
-              >
-                Credential <Image src="/leave-website.svg" alt="external link" width={24} height={16} unoptimized />
-              </a>
-            </div>
+          <div className={styles.desktopDetail} aria-live="polite">
+            <EducationDetail entry={selectedEntry} scrollRef={desktopScrollRef} />
           </div>
         </div>
       </div>
