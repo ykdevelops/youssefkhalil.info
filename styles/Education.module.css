@@ -153,55 +153,6 @@
   animation: educationDetailIn 0.24s ease both;
 }
 
-.detailHeader {
-  display: flex;
-  align-items: flex-start;
-  flex: 0 0 auto;
-  gap: 1.15rem;
-  padding: 1.35rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.detailLogo {
-  flex: 0 0 auto;
-  width: 5rem;
-  height: 5rem;
-  padding: 0.35rem;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.94);
-  object-fit: contain;
-}
-
-.detailIdentity {
-  min-width: 0;
-}
-
-.detailName {
-  margin: 0 0 0.45rem;
-  color: white;
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
-
-.detailQualification {
-  margin: 0.15rem 0 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: clamp(0.85rem, 1.4vw, 0.98rem);
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.detailDate {
-  margin: 0.5rem 0 0;
-  color: rgba(255, 255, 255, 0.54);
-  font-size: 0.8rem;
-  line-height: 1.4;
-}
-
 .eduLink {
   display: inline-flex;
   align-items: center;
@@ -558,16 +509,6 @@
     font-size: 0.63rem;
   }
 
-  .detailHeader {
-    gap: 0.85rem;
-    padding: 1rem;
-  }
-
-  .detailLogo {
-    width: 4rem;
-    height: 4rem;
-  }
-
   .courseworkHeader {
     padding-right: 1rem;
     padding-left: 1rem;
@@ -670,24 +611,6 @@
     height: auto;
   }
 
-  .detailHeader {
-    gap: 0.85rem;
-    padding: 1rem;
-  }
-
-  .detailLogo {
-    width: 3.75rem;
-    height: 3.75rem;
-  }
-
-  .detailName {
-    font-size: 1.15rem;
-  }
-
-  .detailQualification {
-    font-size: 0.82rem;
-  }
-
   .courseworkHeader {
     flex-direction: column;
     gap: 0.7rem;
@@ -695,10 +618,12 @@
   }
 
   .courseworkScroll {
-    max-height: none;
+    max-height: min(30rem, 58vh);
     padding: 0.6rem 1rem 1rem;
-    overflow: visible;
-    overscroll-behavior: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .courseworkScroll:focus-visible {
@@ -706,9 +631,10 @@
   }
 
   .courseCategoryTitle {
-    position: static;
+    position: sticky;
+    top: -0.6rem;
     padding-top: 0.5rem;
-    background: transparent;
+    background: rgba(46, 37, 84, 0.97);
   }
 
   .courseItem {

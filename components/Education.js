@@ -136,29 +136,6 @@ function EducationDetail({ entry, scrollRef, mobile = false }) {
       aria-label={`${entry.name} details`}
     >
       <div key={entry.id} className={styles.detailContent}>
-        <header className={styles.detailHeader}>
-          <Image
-            src={entry.logo}
-            alt={entry.logoAlt}
-            width={112}
-            height={112}
-            className={styles.detailLogo}
-          />
-          <div className={styles.detailIdentity}>
-            <h2 className={styles.detailName}>{entry.name}</h2>
-            {entry.qualifications.map((qualification) => (
-              <p key={qualification} className={styles.detailQualification}>
-                {qualification}
-              </p>
-            ))}
-            {(entry.date || entry.academicStatus) && (
-              <p className={styles.detailDate}>
-                {[entry.date, entry.academicStatus].filter(Boolean).join(' · ')}
-              </p>
-            )}
-          </div>
-        </header>
-
         {hasCoursework && (
           <CourseworkList categories={entry.coursework} scrollRef={scrollRef} />
         )}
