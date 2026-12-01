@@ -147,6 +147,8 @@ function EducationDetail({ entry, scrollRef, mobile = false }) {
 
 export default function Education() {
   const [selectedId, setSelectedId] = useState(educationEntries[0].id);
+  const [mobileOpenId, setMobileOpenId] = useState(educationEntries[0].id);
+  const [isMobile, setIsMobile] = useState(false);
   const desktopScrollRef = useRef(null);
   const mobileScrollRef = useRef(null);
 
@@ -158,7 +160,28 @@ export default function Education() {
   useEffect(() => {
     if (desktopScrollRef.current) desktopScrollRef.current.scrollTop = 0;
     if (mobileScrollRef.current) mobileScrollRef.current.scrollTop = 0;
-  }, [selectedId]);
+  }, [selectedId, mobileOpenId]);
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const updateViewport = () => setIsMobile(mobileQuery.matches);
+
+    updateViewport();
+    mobileQuery.addEventListener('change', updateViewport);
+
+    return () => mobileQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  const handleEntrySelect = (entryId) => {
+    if (isMobile) {
+      setSelectedId(entryId);
+      setMobileOpenId((openId) => (openId === entryId ? null : entryId));
+      return;
+    }
+
+    setSelectedId(entryId);
+    setMobileOpenId(entryId);
+  };
 
   return (
     <div id="education" className={homeStyles.layer}>
@@ -179,14 +202,17 @@ export default function Education() {
         <div className={styles.educationLayout}>
           <div className={styles.educationNav} aria-label="Education entries">
             {educationEntries.map((entry) => {
-              const isSelected = entry.id === selectedId;
+              const isMobileExpanded = entry.id === mobileOpenId;
+              const isSelected = isMobile
+                ? isMobileExpanded
+                : entry.id === selectedId;
 
               return (
                 <React.Fragment key={entry.id}>
                   <button
                     type="button"
                     className={`${styles.educationCard} ${isSelected ? styles.educationCardSelected : ''}`}
-                    onClick={() => setSelectedId(entry.id)}
+                    onClick={() => handleEntrySelect(entry.id)}
                     aria-pressed={isSelected}
                     aria-expanded={isSelected}
                   >
@@ -228,7 +254,7 @@ export default function Education() {
                     </svg>
                   </button>
 
-                  {isSelected && (
+                  {isMobileExpanded && (
                     <div className={styles.mobileDetail}>
                       <EducationDetail
                         entry={entry}
