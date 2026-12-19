@@ -13,14 +13,14 @@ export default function Blog() {
           <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
             <Image
               src="/blog-icon.svg"
-              alt="Blog"
+              alt=""
               width={150}
               height={150}
               className={homeStyles.sectionTitleIcon}
               unoptimized
             />
           </Suspense>
-          <h1 className={homeStyles.sectionTitle}>Blog</h1>
+          <h2 className={homeStyles.sectionTitle}>Blog</h2>
         </div>
 
         <div className={`${styles.blogGrid} ${styles.blogGridColumn}`}>
@@ -29,7 +29,6 @@ export default function Blog() {
               key={post.id}
               href={`/blog/${post.slug}`}
               className={styles.blogCardLink}
-              aria-label={`Read ${post.title}`}
             >
               <article className={`${styles.blogCard} ${post.showHero === false ? styles.textOnlyCard : ''}`}>
                 {post.showHero !== false && (
@@ -49,9 +48,9 @@ export default function Blog() {
                     <span aria-hidden="true">•</span>
                     <time dateTime={post.dateTime}>{post.date}</time>
                   </div>
-                  <h2 className={styles.cardTitle}>{post.title}</h2>
+                  <h3 className={styles.cardTitle}>{post.title}</h3>
                   {post.tags?.length > 0 && (
-                    <div className={styles.cardTags} aria-label="Technologies used">
+                    <div className={styles.cardTags}>
                       {post.tags.map((tag) => (
                         <span key={tag} className={styles.cardTag}>
                           #{tag}

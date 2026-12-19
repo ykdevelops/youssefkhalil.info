@@ -93,7 +93,7 @@ function CourseworkList({ categories, scrollRef }) {
         <span className={styles.courseCount}>{courses.length} courses</span>
       </div>
 
-      <div ref={scrollRef} className={styles.courseworkScroll} tabIndex="0">
+      <div ref={scrollRef} role="region" aria-label="Courses by subject" className={styles.courseworkScroll} tabIndex="0">
         {categories.map((category) => (
           <section key={category.name} className={styles.courseCategory}>
             <h4 className={styles.courseCategoryTitle}>{category.name}</h4>
@@ -190,17 +190,17 @@ export default function Education() {
           <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
             <Image
               src="https://ykdevelops.s3.us-east-2.amazonaws.com/education/education.png"
-              alt="Education"
+              alt=""
               width={150}
               height={150}
               className={homeStyles.sectionTitleIcon}
             />
           </Suspense>
-          <h1 className={homeStyles.sectionTitle}>Education</h1>
+          <h2 className={homeStyles.sectionTitle}>Education</h2>
         </div>
 
         <div className={styles.educationLayout}>
-          <div className={styles.educationNav} aria-label="Education entries">
+          <div role="group" className={styles.educationNav} aria-label="Education entries">
             {educationEntries.map((entry) => {
               const isMobileExpanded = entry.id === mobileOpenId;
               const isSelected = isMobile
@@ -213,8 +213,8 @@ export default function Education() {
                     type="button"
                     className={`${styles.educationCard} ${isSelected ? styles.educationCardSelected : ''}`}
                     onClick={() => handleEntrySelect(entry.id)}
-                    aria-pressed={isSelected}
-                    aria-expanded={isSelected}
+                    aria-pressed={isMobile ? undefined : isSelected}
+                    aria-expanded={isMobile ? isSelected : undefined}
                   >
                     <Image
                       src={entry.logo}
@@ -254,7 +254,7 @@ export default function Education() {
                     </svg>
                   </button>
 
-                  {isMobileExpanded && (
+                  {isMobile && isMobileExpanded && (
                     <div className={styles.mobileDetail}>
                       <EducationDetail
                         entry={entry}
@@ -269,7 +269,7 @@ export default function Education() {
           </div>
 
           <div className={styles.desktopDetail} aria-live="polite">
-            <EducationDetail entry={selectedEntry} scrollRef={desktopScrollRef} />
+            {!isMobile && <EducationDetail entry={selectedEntry} scrollRef={desktopScrollRef} />}
           </div>
         </div>
       </div>

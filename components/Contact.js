@@ -1,3 +1,4 @@
+import { Artwork } from "./Motion";
 import React, { Suspense, useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { track } from "@vercel/analytics";
@@ -18,35 +19,34 @@ export default function Contact() {
     const [submitMessage, setSubmitMessage] = useState('');
     const nameInputRef = useRef(null);
 
-    // Auto-hide message after 5 seconds
-    useEffect(() => {
-        if (submitStatus) {
-            const timer = setTimeout(() => {
-                setSubmitStatus(null);
-                setSubmitMessage('');
-            }, 5000);
+    const openButton = useRef(null);
+    const restoreFocus = useRef(false);
 
-            // Cleanup timer on unmount or when status changes
-            return () => clearTimeout(timer);
-        }
-    }, [submitStatus]);
+    const closeForm = () => {
+        restoreFocus.current = true;
+        setIsFormOpen(false);
+    };
 
     useEffect(() => {
         if (isFormOpen) {
-            // Focus first input when opening the form
+
             nameInputRef.current?.focus?.();
             track("contact_form_open", { location: "contact" });
+        } else if (restoreFocus.current) {
+            openButton.current?.focus();
+            restoreFocus.current = false;
         }
     }, [isFormOpen]);
 
     useEffect(() => {
         const handleOpen = () => {
+            if (isFormOpen) nameInputRef.current?.focus();
             setIsFormOpen(true);
         };
 
         window.addEventListener('contact:openForm', handleOpen);
         return () => window.removeEventListener('contact:openForm', handleOpen);
-    }, []);
+    }, [isFormOpen]);
 
     const handleChange = (e) => {
         setFormData({
@@ -126,27 +126,12 @@ export default function Contact() {
                 {/* Left Column */}
                 <div className={styles.contactLeftColumn}>
                     {/* Illustration */}
-                    <Suspense fallback={<Image
-                        src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/outro4-min.png"
-                        alt="headshot"
-                        width={500}
-                        height={500}
-                        className={styles.contactImage}
-                    />}>
-                        <Image
-                            src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/outroArt.gif"
-                            alt="headshot"
-                            width={500}
-                            height={500}
-                            className={styles.contactImage}
-                            unoptimized
-                        />
-                    </Suspense>
+                    <Artwork name="outro" className={styles.contactImage} />
 
                     {/* Icon Links Row */}
                     <div className={homeStyles.contactIconLinks}>
                         <a
-                            href="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/Youssef_Khalil_2025_Resume+(3).pdf"
+                            aria-label="Resume (PDF)" href="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/Youssef_Khalil_2025_Resume+(3).pdf"
                             target="_blank"
                             rel="noreferrer"
                             download
@@ -155,8 +140,8 @@ export default function Contact() {
                             <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                                 <Image
                                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/resumeIcon.png"
-                                    alt="Resume"
-                                    width={397}
+                                    alt=""
+                                    sizes="64px" width={397}
                                     height={512}
                                     className={homeStyles.contactIconSmall}
                                 />
@@ -165,7 +150,7 @@ export default function Contact() {
                         </a>
 
                         <a
-                            href="https://linkedin.com/in/ykdevelops"
+                            aria-label="LinkedIn" href="https://linkedin.com/in/ykdevelops"
                             target="_blank"
                             rel="noreferrer"
                             className={homeStyles.contactIconLink}
@@ -173,8 +158,8 @@ export default function Contact() {
                             <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                                 <Image
                                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/linkedin2.png"
-                                    alt="linkedin"
-                                    width={500}
+                                    alt=""
+                                    sizes="64px" width={500}
                                     height={500}
                                     className={homeStyles.contactIconSmall}
                                 />
@@ -183,7 +168,7 @@ export default function Contact() {
                         </a>
 
                         <a
-                            href="https://github.com/ykdevelops"
+                            aria-label="GitHub" href="https://github.com/ykdevelops"
                             target="_blank"
                             rel="noreferrer"
                             className={homeStyles.contactIconLink}
@@ -191,8 +176,8 @@ export default function Contact() {
                             <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                                 <Image
                                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/github.png"
-                                    alt="github"
-                                    width={500}
+                                    alt=""
+                                    sizes="64px" width={500}
                                     height={500}
                                     className={homeStyles.contactIconSmall}
                                 />
@@ -205,7 +190,7 @@ export default function Contact() {
 
                 {/* Right Column */}
                 <div className={styles.contactRightColumn}>
-                    <h3 className={styles.contactThankYou}>Thank you for exploring my portfolio!</h3>
+                    <p className={styles.contactThankYou}>Thank you for exploring my portfolio!</p>
                     <h2 className={styles.contactHeadline}>How can I help you?</h2>
 
                     {/* Trigger (opens form) */}
@@ -215,7 +200,7 @@ export default function Contact() {
                                 type="button"
                                 className={styles.contactOpenFormButton}
                                 onClick={() => setIsFormOpen(true)}
-                                aria-expanded={isFormOpen}
+                                ref={openButton}
                                 aria-controls="contact-form-panel"
                             >
                                 Get in touch
@@ -227,16 +212,15 @@ export default function Contact() {
                     <div
                         id="contact-form-panel"
                         className={`${styles.contactFormPanel} ${isFormOpen ? styles.contactFormPanelOpen : ''}`}
-                        aria-hidden={!isFormOpen}
+                        inert={isFormOpen ? undefined : ""}
+                        onKeyDown={event => {
+                            if (event.key === "Escape") closeForm();
+                        }}
                     >
                         <button
                             type="button"
                             className={styles.contactFormCloseButton}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setIsFormOpen(false);
-                            }}
+                            onClick={closeForm}
                             aria-label="Close contact form"
                         >
                             ×
@@ -252,7 +236,7 @@ export default function Contact() {
                                 <input
                                     ref={nameInputRef}
                                     type="text"
-                                    id="name"
+                                    id="name" autoComplete="name"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
@@ -266,7 +250,7 @@ export default function Contact() {
                                 <label htmlFor="email" className={styles.contactFormLabel}>Email</label>
                                 <input
                                     type="email"
-                                    id="email"
+                                    id="email" autoComplete="email"
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
@@ -324,6 +308,7 @@ export default function Contact() {
                                 </button>
                             </div>
                             
+                            <div role="status" aria-atomic="true">
                             {submitStatus && (
                                 <div 
                                     className={`${styles.contactFormMessage} ${
@@ -335,6 +320,7 @@ export default function Contact() {
                                     {submitMessage}
                                 </div>
                             )}
+                            </div>
                         </form>
                     </div>
                 </div>

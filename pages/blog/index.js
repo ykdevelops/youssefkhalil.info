@@ -11,10 +11,10 @@ export default function BlogIndex() {
     <>
       <Head>
         <title>Blog — Youssef Khalil</title>
-        <meta name="description" content="Blog posts by Youssef Khalil." />
+        <meta name="description" content="Youssef Khalil writes about software development, cybersecurity and managing self-hosted infrastructure." />
         <link rel="canonical" href="https://youssefkhalil.info/blog" />
       </Head>
-      <div className={pageStyles.blogPage}>
+      <main id="main" tabIndex={-1} className={pageStyles.blogPage}>
         <div className={pageStyles.blogPageInner}>
           <nav className={pageStyles.blogPageNav} aria-label="Breadcrumb">
             <Link href="/" className={pageStyles.blogPageNavLink}>
@@ -32,7 +32,6 @@ export default function BlogIndex() {
                   key={post.id}
                   href={`/blog/${post.slug}`}
                   className={styles.blogCardLink}
-                  aria-label={`Read ${post.title}`}
                 >
                   <article className={`${styles.blogCard} ${post.showHero === false ? styles.textOnlyCard : ''}`}>
                     {post.showHero !== false && (
@@ -54,7 +53,7 @@ export default function BlogIndex() {
                       </div>
                       <h2 className={styles.cardTitle}>{post.title}</h2>
                       {post.tags?.length > 0 && (
-                        <div className={styles.cardTags} aria-label="Technologies used">
+                        <div className={styles.cardTags}>
                           {post.tags.map((tag) => (
                             <span key={tag} className={styles.cardTag}>
                               #{tag}
@@ -79,7 +78,7 @@ export default function BlogIndex() {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

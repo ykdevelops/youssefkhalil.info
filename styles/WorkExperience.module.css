@@ -258,3 +258,7 @@
     transition: none;
   }
 }
+
+.timelineItem :global(.itemLevel4) { font-size: var(--text-small); white-space: normal; }
+.timelineText :global(.itemLevel2) { font-size: clamp(.9375rem, 1.2vw, 1.125rem); }
+.timelineText :global(.itemLevel1) { overflow-wrap: anywhere; }

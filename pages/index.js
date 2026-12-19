@@ -4,7 +4,7 @@ import styles from '../styles/Home.module.css'
 import scrollStyles from '../styles/ScrollHint.module.css'
 import Intro from '../components/Intro'
 import Education from '../components/Education'
-import Pitch from '../components/Pitch'
+import Blog from '../components/Blog'
 import WorkExperience from '../components/WorkExperience'
 import Contact from '../components/Contact'
 import StickyNav from '../components/StickyNav'
@@ -12,10 +12,10 @@ import StickyNav from '../components/StickyNav'
 export default function Home() {
   const [showScrollDown, setShowScrollDown] = useState(false)
   const siteUrl = 'https://youssefkhalil.info'
-  const title = 'Youssef Khalil — Web Developer'
+  const title = 'Youssef Khalil — Software Developer'
   const description =
-    'Fast, modern websites for small businesses—strategy, build, launch, and ongoing care.'
-  const ogImage = 'https://ykdevelops.s3.us-east-2.amazonaws.com/contact/introGif-min.png'
+    'Explore Youssef Khalil’s front-end and full-stack development experience, computer science studies at the University of Ottawa, and writing on self-hosting.'
+  const ogImage = 'https://youssefkhalil.info/intro-still.webp'
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -48,7 +48,7 @@ export default function Home() {
         <meta property="og:description" content={description} />
         <meta property="og:url" content={siteUrl} />
         <meta property="og:image" content={ogImage} />
-        <meta property="og:image:alt" content="Youssef Khalil — Web Developer" />
+        <meta property="og:image:alt" content="Youssef Khalil — Software Developer" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
@@ -80,19 +80,21 @@ export default function Home() {
         <link rel='icon' href='/favicon.ico' />
       </Head>
       <StickyNav />
-      {/* <SpeakButton /> */}
-      {showScrollDown && (
-        <div className={scrollStyles.scrollColumn}>
-          <div className={scrollStyles.scrollTitle}>Scroll for more</div>
-          <div className={scrollStyles.iconScroll}></div>
-        </div>
-      )}
+      <main id="main" tabIndex={-1} className={styles.container}>
+        {showScrollDown && (
+          <div aria-hidden="true" className={scrollStyles.scrollColumn}>
+            <div className={scrollStyles.scrollTitle}>Scroll for more</div>
+            <div className={scrollStyles.iconScroll}></div>
+          </div>
+        )}
 
-      <Intro />
+        <Intro />
 
-      <WorkExperience />
-      <Education />
-      <Contact />
+        <WorkExperience />
+        <Education />
+        <Blog />
+        <Contact />
+      </main>
     </div>
   )
 }

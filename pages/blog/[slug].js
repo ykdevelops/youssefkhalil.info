@@ -46,14 +46,14 @@ export default function BlogPost({ post }) {
   return (
     <>
       <Head>
-        <title>{post.title} — Youssef Khalil</title>
+        <title>{`${post.title} — Youssef Khalil`}</title>
         <meta name="description" content={post.excerpt} />
         <link rel="canonical" href={`https://youssefkhalil.info/blog/${post.slug}`} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.excerpt} />
         <meta property="og:image" content={post.thumb} />
       </Head>
-      <div className={pageStyles.blogPage}>
+      <main id="main" tabIndex={-1} className={pageStyles.blogPage}>
         <article className={`${pageStyles.blogPageInner} ${styles.article}`}>
           <nav className={pageStyles.blogPageNav} aria-label="Breadcrumb">
             <Link href="/blog" className={pageStyles.blogPageNavLink}>
@@ -89,7 +89,7 @@ export default function BlogPost({ post }) {
               </div>
               <h1 className={styles.title}>{post.title}</h1>
               {post.tags?.length > 0 && (
-                <div className={styles.tags} aria-label="Technologies used">
+                <div className={styles.tags}>
                   {post.tags.map((tag) => (
                     <span key={tag} className={styles.tag}>
                       #{tag}
@@ -167,7 +167,7 @@ export default function BlogPost({ post }) {
             </Link>
           </nav>
         </article>
-      </div>
+      </main>
     </>
   );
 }

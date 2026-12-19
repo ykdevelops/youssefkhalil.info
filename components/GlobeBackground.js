@@ -143,7 +143,7 @@ function createGlobeGeometry(config) {
   return geometry
 }
 
-export default function GlobeBackground() {
+export default function GlobeBackground({ paused }) {
   const mountRef = useRef(null)
 
   useEffect(() => {
@@ -151,24 +151,9 @@ export default function GlobeBackground() {
 
     if (!mount) return
 
-    /*
-     * REDUCED MOTION
-     */
-    const motionQuery = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    )
-
-    let reducedMotion =
-      motionQuery.matches
-
-    const handleMotionChange = (event) => {
-      reducedMotion = event.matches
-    }
-
-    motionQuery.addEventListener(
-      'change',
-      handleMotionChange
-    )
+    // The background is decorative. Keep the portfolio usable without WebGL.
+    const canvas = document.createElement('canvas')
+    if (!canvas.getContext('webgl2', { alpha: true, antialias: window.innerWidth >= DESKTOP_BREAKPOINT })) return
 
     /*
      * SIZE
@@ -213,6 +198,7 @@ export default function GlobeBackground() {
      */
     const renderer =
       new THREE.WebGLRenderer({
+        canvas,
         alpha: true,
         antialias: !isMobile,
         powerPreference: 'high-performance',
@@ -370,6 +356,7 @@ export default function GlobeBackground() {
         height,
         false
       )
+      if (paused) renderer.render(scene, camera)
     }
 
     const resizeObserver =
@@ -400,7 +387,7 @@ export default function GlobeBackground() {
 
       previousTime = time
 
-      if (!reducedMotion) {
+      if (!paused) {
         /*
          * Frame-rate-independent scroll smoothing.
          */
@@ -433,10 +420,7 @@ export default function GlobeBackground() {
         camera
       )
 
-      animationFrame =
-        requestAnimationFrame(
-          animate
-        )
+      if (!paused) animationFrame = requestAnimationFrame(animate)
     }
 
     /*
@@ -468,10 +452,6 @@ export default function GlobeBackground() {
         handleScroll
       )
 
-      motionQuery.removeEventListener(
-        'change',
-        handleMotionChange
-      )
 
       resizeObserver.disconnect()
 
@@ -484,7 +464,7 @@ export default function GlobeBackground() {
 
       renderer.domElement.remove()
     }
-  }, [])
+  }, [paused])
 
   return (
     <div

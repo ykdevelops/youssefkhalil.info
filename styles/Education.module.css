@@ -702,3 +702,18 @@
     animation: none;
   }
 }
+
+.cardDate, .cardQualification, .courseworkSummary, .courseCount, .courseCode {
+  color: #e8e6f8;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+.cardName, .courseName { font-size: 1rem; }
+.courseStatus { font-size: .8125rem; }
+.courseworkScroll:focus-visible { outline-offset: -3px; }
+@media (min-width: 768px) {
+  .educationLayout { height: auto; min-height: 42rem; }
+  .educationCard { flex: 1 0 auto; }
+  .desktopDetail { position: relative; }
+  .desktopDetail .detailPanel { position: absolute; inset: 0; }
+}

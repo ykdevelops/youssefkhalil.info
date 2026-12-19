@@ -22,7 +22,7 @@
   justify-content: center;
   align-items: center;
   flex-direction: column-reverse;
-  margin-bottom: 6rem; /* Increased spacing */
+  margin-bottom: var(--section-gap);
   position: relative;
 }
 .leftHalf {
@@ -308,8 +308,7 @@
 /* Tablet: 768–1023px */
 @media (min-width: 768px) and (max-width: 1023px) {
   .layer {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    scroll-snap-align: center;
   }
 
   .textContainer {
@@ -360,8 +359,7 @@
 /* Desktop: 1024–1919px */
 @media (min-width: 1024px) {
   .layer {
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    scroll-snap-align: center;
   }
 
   .sectionTitle {
@@ -525,3 +523,21 @@
 
 
 
+
+.container { width: 100%; }
+.layer { height: auto; min-height: 100svh; }
+.layer:global(#education), .layer:global(#blog) { scroll-snap-align: none; }
+.containerTitleRow .sectionTitle { line-height: 1.25; }
+.contactIconLink { min-width: 44px; min-height: 44px; justify-content: center; }
+.contactIconLink:focus-visible .contactIconLabel { opacity: 1; }
+@media (max-width: 1023px) {
+  .layer { min-height: auto; padding-block: var(--space-6); }
+  .layer:global(#intro) { min-height: 100svh; }
+  .rightHalf { padding: var(--space-4) 0; }
+  .textContainer { max-width: 100%; }
+  :global(#work) .containerTitleRow .sectionTitle {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

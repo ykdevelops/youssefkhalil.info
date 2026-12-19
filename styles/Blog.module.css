@@ -115,7 +115,7 @@
   gap: 0.45rem;
   margin-bottom: 0.75rem;
   color: var(--color-text-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-small);
   font-weight: 500;
   letter-spacing: 0.025em;
 }
@@ -138,7 +138,7 @@
 
 .cardTag {
   color: #ffb38f;
-  font-size: 0.75rem;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -160,7 +160,7 @@
   gap: 0.45rem;
   margin-top: auto;
   color: #ffb38f;
-  font-size: 0.84rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 

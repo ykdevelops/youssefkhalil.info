@@ -144,7 +144,8 @@
 }
 
 .contactFormPanelOpen {
-  max-height: 1200px; /* big enough for full form */
+  max-height: none;
+  overflow: visible;
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -330,7 +331,6 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .contactSection {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .contactRightColumn {
@@ -395,7 +395,6 @@
 @media (min-width: 1024px) {
   .contactSection {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .contactSection {
@@ -450,3 +449,15 @@
   }
 }
 
+
+.contactOpenFormButton, .contactSubmitButton { color: var(--action-ink); min-height: 44px; }
+.contactFormInput, .contactFormTextarea { border-color: #c4b5fd; }
+.contactFormMessageSuccess, .contactFormMessageError { color: white; }
+.contactHeadline, .contactThankYou { line-height: 1.3; }
+.contactFormCloseButton { width: 44px; height: 44px; }
+
+.contactImage { max-width: 100%; height: auto; }
+@media (max-width: 1023px) {
+  .contactSection { min-height: auto; padding-bottom: var(--space-16); }
+  .contactRightColumn { padding-inline: var(--space-2); }
+}

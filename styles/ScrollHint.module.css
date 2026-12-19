@@ -6,6 +6,7 @@
   justify-content: center;
   flex-direction: column;
   position: fixed;
+  pointer-events: none;
   bottom: 20px;
   left: 0;
   right: 0;
@@ -71,3 +72,6 @@
   }
 }
 
+@media (max-height: 720px), (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .scrollColumn { display: none; }
+}

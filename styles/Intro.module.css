@@ -286,3 +286,13 @@
   }
 }
 
+
+.primaryCTA { color: var(--action-ink); min-height: 44px; }
+.introName { line-height: 1.25; }
+.introDescriptionLine { text-wrap: balance; }
+@media (max-width: 767px) {
+  .introDescription .introDescriptionLine { font-size: 1rem; line-height: 1.55; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .ctaRow { flex-wrap: wrap; }
+}

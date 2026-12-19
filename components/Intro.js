@@ -1,3 +1,4 @@
+import { Artwork } from "./Motion";
 import React, { Suspense } from "react";
 import Image from "next/image";
 import { track } from "@vercel/analytics";
@@ -6,14 +7,14 @@ import homeStyles from "../styles/Home.module.css";
 import styles from "../styles/Intro.module.css";
 
 function Intro() {
-  const textArray = ["Fourth year Honours BSc Computer Science @uOttawa", "Postgraduate Microprogram in Cybersecurity"];
+  const textArray = ["Fourth-year Honours BSc in Computer Science at uOttawa", "Postgraduate Microprogram in Cybersecurity"];
 
   const handlePrimaryCTA = (e) => {
     e.preventDefault();
     const contactSection = document.getElementById("contact");
     if (contactSection) {
       contactSection.scrollIntoView({
-        behavior: "smooth",
+        behavior: "auto",
         block: "start",
       });
     }
@@ -24,36 +25,16 @@ function Intro() {
   return (
     <div id="intro" className={homeStyles.layer}>
       <div className={homeStyles.leftHalf}>
-        <Suspense
-          fallback={
-            <Image
-              src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/introGif-min.png"
-              alt="headshot"
-              width={500}
-              height={500}
-              className={styles.introPic}
-            />
-          }
-        >
-          <Image
-            src="https://ykdevelops.s3.us-east-2.amazonaws.com/intro/introArtCompressed.gif"
-            alt="headshot"
-            width={600}
-            height={600}
-            className={styles.introPic}
-            priority
-            unoptimized
-          />
-        </Suspense>
+        <Artwork name="intro" className={styles.introPic} />
       </div>
       <div className={homeStyles.rightHalf}>
         <div className={homeStyles.textContainer}>
-         <span className={styles.introName}>Youssef Khalil</span>
+         <h1 className={styles.introName}>Youssef Khalil</h1>
           <div className={styles.introDescription}>
             {textArray.map((text, index) => (
-              <h2 key={index} className={styles.introDescriptionLine}>
+              <p key={index} className={styles.introDescriptionLine}>
                 {text}
-              </h2>
+              </p>
             ))}
           </div>
           <div className={styles.ctaRow}>
@@ -67,7 +48,7 @@ function Intro() {
             </a>
             <div className={homeStyles.contactIconLinks}>
               <a
-                href="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/Youssef_Khalil_2025_Resume+(3).pdf"
+                aria-label="Resume (PDF)" href="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/Youssef_Khalil_2025_Resume+(3).pdf"
                 target="_blank"
                 rel="noreferrer"
                 download
@@ -76,8 +57,8 @@ function Intro() {
                 <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                   <Image
                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/resumeIcon.png"
-                    alt="Resume"
-                    width={397}
+                    alt=""
+                    sizes="64px" width={397}
                     height={512}
                     className={homeStyles.contactIconSmall}
                   />
@@ -86,7 +67,7 @@ function Intro() {
               </a>
 
               <a
-                href="https://linkedin.com/in/ykdevelops"
+                aria-label="LinkedIn" href="https://linkedin.com/in/ykdevelops"
                 target="_blank"
                 rel="noreferrer"
                 className={homeStyles.contactIconLink}
@@ -94,8 +75,8 @@ function Intro() {
                 <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                   <Image
                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/linkedin2.png"
-                    alt="linkedin"
-                    width={500}
+                    alt=""
+                    sizes="64px" width={500}
                     height={500}
                     className={homeStyles.contactIconSmall}
                   />
@@ -104,7 +85,7 @@ function Intro() {
               </a>
 
               <a
-                href="https://github.com/ykdevelops"
+                aria-label="GitHub" href="https://github.com/ykdevelops"
                 target="_blank"
                 rel="noreferrer"
                 className={homeStyles.contactIconLink}
@@ -112,8 +93,8 @@ function Intro() {
                 <Suspense fallback={<div className={homeStyles.loaderImage}></div>}>
                   <Image
                     src="https://ykdevelops.s3.us-east-2.amazonaws.com/contact/github.png"
-                    alt="github"
-                    width={500}
+                    alt=""
+                    sizes="64px" width={500}
                     height={500}
                     className={homeStyles.contactIconSmall}
                   />

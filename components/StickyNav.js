@@ -1,36 +1,31 @@
-import React from "react";
-import styles from "../styles/StickyNav.module.css";
+import { useEffect, useState } from 'react'
+import styles from '../styles/StickyNav.module.css'
 
-const NAV_ITEMS = [
-  { id: "intro", label: "Intro" },
-  { id: "work", label: "Work" },
-  { id: "education", label: "Education" },
-  { id: "contact", label: "Contact" },
-];
+const sections = ['intro', 'work', 'education', 'blog', 'contact']
 
 export default function StickyNav() {
-  const handleJump = (e, id) => {
-    e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+  const [active, setActive] = useState('intro')
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id)
+      }
+    }, { rootMargin: '-35% 0px -55% 0px' })
+    sections.forEach(id => observer.observe(document.getElementById(id)))
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <div className={styles.stickyWrap} role="navigation" aria-label="Page sections">
+    <nav className={styles.stickyWrap} aria-label="Page sections">
       <div className={styles.inner}>
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            className={styles.navLink}
-            onClick={(e) => handleJump(e, item.id)}
-          >
-            {item.label}
+        {sections.map(id => (
+          <a key={id} href={`#${id}`} className={styles.navLink}
+            aria-current={active === id ? 'location' : undefined}>
+            {id[0].toUpperCase() + id.slice(1)}
           </a>
         ))}
       </div>
-    </div>
-  );
+    </nav>
+  )
 }

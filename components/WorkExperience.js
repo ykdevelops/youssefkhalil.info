@@ -13,22 +13,22 @@ const TIMELINE_COLORS = [
 const EXPERIENCES = [
   {
     company: 'QuoteMedia, Inc.',
-    role: 'Intermediate Front End Developer',
-    date: 'August 2022 - March 2023',
+    role: 'Intermediate Front-End Developer',
+    date: 'August 2022 – March 2023',
     logo: 'https://ykdevelops.s3.us-east-2.amazonaws.com/work/qm.jpeg',
     logoAlt: 'QuoteMedia logo',
   },
   {
     company: 'SpeakHabla',
-    role: 'Junior Full Stack Developer',
-    date: 'April 2022 - September 2022',
+    role: 'Junior Full-Stack Developer',
+    date: 'April 2022 – September 2022',
     logo: 'https://ykdevelops.s3.us-east-2.amazonaws.com/work/speakHablaLogo.jpeg',
     logoAlt: 'SpeakHabla logo',
   },
   {
-    company: 'IBM/SLiDE',
-    role: 'Junior Front End Developer',
-    date: 'September 2021 - December 2021',
+    company: 'IBM / SLiDE',
+    role: 'Junior Front-End Developer',
+    date: 'September 2021 – December 2021',
     logo: 'https://ykdevelops.s3.us-east-2.amazonaws.com/work/ibm-logo.jpeg',
     logoAlt: 'IBM logo',
   },
@@ -42,14 +42,14 @@ export default function WorkExperience() {
           <Suspense fallback={<div className={homeStyles['loading-image']}></div>}>
             <Image
               src="/suitcase.svg"
-              alt="work icon"
+              alt=""
               width={150}
               height={150}
               className={homeStyles.sectionTitleIcon}
               unoptimized
             />
           </Suspense>
-          <h1 className={homeStyles.sectionTitle}>Work Experience</h1>
+          <h2 className={homeStyles.sectionTitle}>Work Experience</h2>
         </div>
 
         <div className={timelineStyles.timeline}>
@@ -68,14 +68,14 @@ export default function WorkExperience() {
                   <Suspense fallback={<div className={homeStyles['loading-image']} style={{ width: 128, height: 128 }} />}>
                     <Image
                       src={exp.logo}
-                      alt={exp.logoAlt}
+                      alt=""
                       width={128}
                       height={128}
                       className={timelineStyles.timelineLogo}
                     />
                   </Suspense>
                   <div className={timelineStyles.timelineText}>
-                    <h2 className="itemLevel1">{exp.company}</h2>
+                    <h3 className="itemLevel1">{exp.company}</h3>
                     <p className="itemLevel2">{exp.role}</p>
                   </div>
                 </div>
