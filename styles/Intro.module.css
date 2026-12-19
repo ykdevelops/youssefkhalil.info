@@ -51,77 +51,6 @@
   height: auto;
 }
 
-.introCTAContainer {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  margin-top: 0;
-  width: auto;
-}
-
-.ctaStack {
-  margin-top: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  width: 100%;
-  padding-left: 0.7rem;
-}
-
-.ctaRow {
-  margin-top: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  width: 100%;
-  padding-left: 0.7rem;
-}
-
-.ctaRow .primaryCTA {
-  flex-shrink: 0;
-}
-
-.primaryCTA {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.9rem 1.25rem;
-  margin-top: 0.5rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(90deg, #ff6b35, #ff8c42);
-  color: white;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: 0.01em;
-  box-shadow: 0 6px 20px rgba(255, 107, 53, 0.28);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-  white-space: nowrap;
-}
-
-.primaryCTA:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(255, 107, 53, 0.35);
-  filter: saturate(1.05);
-}
-
-.primaryCTA:focus-visible {
-  outline: 3px solid rgba(255, 140, 66, 0.85);
-  outline-offset: 3px;
-}
-
-.trustLine {
-  margin: 0;
-  max-width: 42ch;
-  font-size: 1rem;
-  line-height: var(--text-line-height);
-  letter-spacing: var(--text-letter-spacing);
-  color: var(--color-text-muted);
- }
-
 /* Mobile: 0–767px */
 @media (max-width: 767px) {
   .introName {
@@ -132,7 +61,6 @@
   .introDescription {
     align-items: center;
     text-align: center;
-    margin-bottom: 1.5rem;
     padding: 0 1rem;
   }
 
@@ -140,20 +68,6 @@
     font-size: clamp(0.875rem, 3.5vw, 1rem);
     line-height: 1.4;
     text-align: center;
-  }
-
-  .ctaRow {
-    align-items: center;
-    padding-left: 0;
-    margin-bottom: 1.5rem;
-    padding: 0 1rem;
-  }
-
-  .ctaStack {
-    align-items: center;
-    padding-left: 0;
-    margin-bottom: 1.5rem;
-    padding: 0 1rem;
   }
 
   .introPic {
@@ -186,16 +100,6 @@
     font-size: clamp(1.25rem, 2.5vw, 1.5rem) !important;
     line-height: 1.4 !important;
     text-align: center;
-  }
-
-  .ctaRow {
-    align-items: center;
-    padding-left: 0;
-  }
-
-  .ctaStack {
-    align-items: center;
-    padding-left: 0;
   }
 
   .introPic {
@@ -261,38 +165,10 @@
     height: auto;
   }
 
-  .ctaRow {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1.25rem;
-    flex-wrap: nowrap;
-  }
-
-  .ctaRow .primaryCTA {
-    flex-shrink: 0;
-  }
-
-  .ctaRow .contactIconLinks {
-    margin-top: 0;
-    padding-top: 0;
-    transform: none;
-    flex-shrink: 0;
-    gap: 0.75rem;
-  }
-
-  .ctaRow :global(.contactIconSmall) {
-    width: 50.78px !important;
-    height: 50.78px !important;
-  }
 }
 
-
-.primaryCTA { color: var(--action-ink); min-height: 44px; }
 .introName { line-height: 1.25; }
 .introDescriptionLine { text-wrap: balance; }
 @media (max-width: 767px) {
   .introDescription .introDescriptionLine { font-size: 1rem; line-height: 1.55; }
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .ctaRow { flex-wrap: wrap; }
 }

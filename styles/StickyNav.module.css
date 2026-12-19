@@ -78,15 +78,21 @@
 .navLink { min-height: 44px; }
 .navLink[aria-current] {
   background: rgba(255,255,255,.1);
-  text-decoration: underline;
-  text-underline-offset: .3em;
 }
 
-@media (max-height: 540px) {
+@media (min-width: 1024px) and (max-height: 540px) {
   .stickyWrap { position: static; }
 }
 @media (max-width: 1023px) {
-  .stickyWrap { display: flex; position: static; padding: .5rem; }
+  .stickyWrap {
+    padding: .5rem;
+    transition: opacity 200ms ease;
+  }
+  .stickyWrap[data-idle="true"]:not(:has(:focus-visible)):not(:active) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .stickyWrap:has(:focus-visible) { transition: none; }
   .inner { gap: 0; flex-wrap: wrap; padding: .125rem; border-radius: 1.5rem; }
   .navLink { padding: .25rem clamp(.275rem, 1.4vw, 1rem); font-size: .875rem; }
 }

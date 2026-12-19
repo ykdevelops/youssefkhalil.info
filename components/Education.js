@@ -7,7 +7,6 @@ import { COURSE_STATUSES } from '../lib/coursework';
 
 const STATUS_LABELS = {
   [COURSE_STATUSES.COMPLETED]: 'Completed',
-  [COURSE_STATUSES.IN_PROGRESS]: 'In Progress',
   [COURSE_STATUSES.UPCOMING]: 'Upcoming',
 };
 
@@ -72,7 +71,6 @@ function CourseworkList({ categories, scrollRef }) {
     },
     {
       [COURSE_STATUSES.COMPLETED]: 0,
-      [COURSE_STATUSES.IN_PROGRESS]: 0,
       [COURSE_STATUSES.UPCOMING]: 0,
     }
   );
@@ -83,11 +81,13 @@ function CourseworkList({ categories, scrollRef }) {
         <div>
           <h3 className={styles.courseworkTitle}>Academic Coursework</h3>
           <p className={styles.courseworkSummary}>
+            {courseworkSummary[COURSE_STATUSES.UPCOMING] > 0 && (
+              <>
+                {courseworkSummary[COURSE_STATUSES.UPCOMING]} Upcoming
+                <span aria-hidden="true"> · </span>
+              </>
+            )}
             {courseworkSummary[COURSE_STATUSES.COMPLETED]} Completed
-            <span aria-hidden="true"> · </span>
-            {courseworkSummary[COURSE_STATUSES.IN_PROGRESS]} In Progress
-            <span aria-hidden="true"> · </span>
-            {courseworkSummary[COURSE_STATUSES.UPCOMING]} Upcoming
           </p>
         </div>
         <span className={styles.courseCount}>{courses.length} courses</span>
@@ -106,14 +106,8 @@ function CourseworkList({ categories, scrollRef }) {
                 >
                   <span className={styles.courseCode}>{course.code}</span>
                   <span className={styles.courseName}>{course.name}</span>
-                  {course.status !== COURSE_STATUSES.COMPLETED && (
-                    <span
-                      className={`${styles.courseStatus} ${
-                        course.status === COURSE_STATUSES.IN_PROGRESS
-                          ? styles.courseStatusInProgress
-                          : styles.courseStatusUpcoming
-                      }`}
-                    >
+                  {course.status === COURSE_STATUSES.UPCOMING && (
+                    <span className={`${styles.courseStatus} ${styles.courseStatusUpcoming}`}>
                       {STATUS_LABELS[course.status]}
                     </span>
                   )}

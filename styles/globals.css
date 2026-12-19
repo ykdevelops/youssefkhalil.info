@@ -479,7 +479,7 @@ p {
   }
 }
 :root {
-  --nav-offset: 1rem;
+  --nav-offset: 4.5rem;
   --section-gap: clamp(3rem, 6vw, 6rem);
   --text-small: clamp(.875rem, .8rem + .2vw, 1rem);
   --action-ink: #241737;
