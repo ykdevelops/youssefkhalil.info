@@ -144,6 +144,32 @@ export default function BlogPost({ post }) {
                       ))}
                     </div>
                   );
+                case 'link':
+                  return (
+                    <p key={i} className={styles.paragraph}>
+                      <a className={pageStyles.blogPageNavLink} href={block.href} download={block.download}>
+                        {block.content}
+                      </a>
+                    </p>
+                  );
+                case 'table':
+                  return (
+                    <div key={i} className={styles.tableWrap}>
+                      <table className={styles.comparison}>
+                        <thead>
+                          <tr>{block.headers.map(label => <th key={label} scope="col">{label}</th>)}</tr>
+                        </thead>
+                        <tbody>
+                          {block.rows.map(([label, ...cells]) => (
+                            <tr key={label}>
+                              <th scope="row">{label}</th>
+                              {cells.map(cell => <td key={cell}>{cell}</td>)}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
                 case 'divider':
                   return <hr key={i} className={styles.divider} />;
                 case 'paragraph':

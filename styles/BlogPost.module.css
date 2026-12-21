@@ -287,3 +287,26 @@
     transform: rotate(90deg);
   }
 }
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  line-height: 1.5;
+  font-size: clamp(.9rem, 1.6vw, 1rem);
+}
+
+.comparison th, .comparison td {
+  padding: .8rem;
+  border-bottom: 1px solid rgba(255,255,255,.2);
+  vertical-align: top;
+}
+
+.comparison thead {
+  background: rgba(255,255,255,.08);
+}
