@@ -1,4 +1,5 @@
 import React from 'react';
+import { FaFilePdf } from 'react-icons/fa';
 import ArticleAudio from '../../components/ArticleAudio';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -43,7 +44,19 @@ function renderInlineContent(content) {
   });
 }
 
+function ArticleLink({ block }) {
+  return (
+    <a className={pageStyles.blogPageNavLink} href={block.href} download={block.download}>
+      {block.download && block.href.endsWith('.pdf') && (
+        <FaFilePdf aria-hidden="true" size={20} style={{ flexShrink: 0, marginRight: 4 }} />
+      )}
+      <span>{block.content}</span>
+    </a>
+  );
+}
+
 export default function BlogPost({ post }) {
+  const pdf = post.body.find(block => block.type === 'link' && block.download && block.href.endsWith('.pdf'));
   return (
     <>
       <Head>
@@ -99,6 +112,11 @@ export default function BlogPost({ post }) {
                 </div>
               )}
               <p className={styles.dek}>{post.excerpt}</p>
+              {pdf && (
+                <div style={{ marginTop: '1.25rem' }}>
+                  <ArticleLink block={pdf} />
+                </div>
+              )}
               {!post.introduction && (
                 <div style={{ containerType: 'inline-size' }}>
                   <ArticleAudio key={post.slug} post={post} />
@@ -163,9 +181,7 @@ export default function BlogPost({ post }) {
                 case 'link':
                   return (
                     <p key={i} className={styles.paragraph}>
-                      <a className={pageStyles.blogPageNavLink} href={block.href} download={block.download}>
-                        {block.content}
-                      </a>
+                      <ArticleLink block={block} />
                     </p>
                   );
                 case 'table':
