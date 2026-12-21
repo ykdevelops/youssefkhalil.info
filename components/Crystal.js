@@ -1,6 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { useMotionEnabled } from './Motion'
-import styles from '../styles/Crystal.module.css'
 
 // Shadow, midtone, lit face and highlight sampled from the intro illustration.
 const palettes = [
@@ -40,7 +38,6 @@ function draw(ctx, gem, angle, tilt) {
     const v = z * cos - x * sin
     return [u, y * Math.cos(tilt) - v * Math.sin(tilt), y * Math.sin(tilt) + v * Math.cos(tilt)]
   })
-  ctx.clearRect(-1.25, -1.25, 2.5, 2.5)
   for (const face of gem.faces) {
     const [a, b, c] = face.map(i => points[i])
     const [x, y, z] = b.map((n, i) => n - a[i])
@@ -66,154 +63,184 @@ function draw(ctx, gem, angle, tilt) {
 
 const random = (min, max) => min + Math.random() * (max - min)
 
-function createField(root) {
-  // The crystals travel in page space. Only the three nearest the viewport
-  // need rendering, even on long pages with many screens of content.
-  const slots = Array.from(root.querySelectorAll('canvas'), canvas => {
-    const ctx = canvas.getContext('2d')
-    const scale = canvas.width / 2
-    ctx?.setTransform(scale * .81, 0, 0, scale * .81, scale, scale)
-    return { canvas, ctx }
-  })
-  if (slots.some(slot => !slot.ctx)) return
 
-  let width, height, unit, top, frame, last = null, elapsed = 0
-  let enabled = false
-  const secondsPerScreen = 18
-  const nextGap = () => random(15, 20) / secondsPerScreen
-  const gems = []
-  const lanes = Math.random() < .5 ? [.15, .85, .48] : [.85, .15, .52]
-  let sequence = 0
-  function gemAt(y, initial = false) {
-    const lane = lanes[sequence++ % lanes.length]
-    const foreground = !initial && lane !== lanes[2] && Math.random() < .075
-    const far = lane === lanes[2] || Math.random() < .62
-    return {
-      y, foreground,
-      lane: foreground ? (lane < .5 ? .045 : .955) : lane + random(-.075, .075),
-      mesh: makeGem(Math.floor(random(0, 3)), palettes[Math.floor(random(0, palettes.length))]),
-      size: foreground ? 96 : far ? random(38, 57) : random(60, 80),
-      opacity: foreground ? .12 : far ? .37 : .62,
-      blur: foreground ? 'blur(3px)' : far ? 'blur(.5px)' : 'none',
-      spin: random(.16, .26) * (Math.random() < .5 ? -1 : 1),
-      phase: random(0, Math.PI * 2),
-      gap: nextGap(),
+// Orthographic projection of a unit sphere. Split the wireframe at the
+// equator of the view so the near lines always pass over the crystals.
+function wireframe(rotation, mobile) {
+  const front = new Path2D()
+  const back = new Path2D()
+  const tilt = .26
+  const c = Math.cos(tilt), s = Math.sin(tilt)
+  const count = mobile ? 14 : 20
+
+  function curve(start, end, steps, point) {
+    let prev
+    for (let i = 0; i <= steps; i++) {
+      const [x,y,z] = point(start + (end - start) * i / steps)
+      const p = [x, y*c - z*s, y*s + z*c]
+      if (prev) {
+        const path = p[2] + prev[2] > 0 ? front : back
+        path.moveTo(prev[0], prev[1])
+        path.lineTo(p[0], p[1])
+      }
+      prev = p
     }
+  }
+  for (let i = 1; i < count; i++) {
+    const angle = Math.PI * i / count
+    const r = Math.sin(angle), y = Math.cos(angle)
+    curve(0, 2*Math.PI, 112, t => [r*Math.cos(t), y, r*Math.sin(t)])
+  }
+  const lines = mobile ? 18 : 28
+  for (let i = 0; i < lines; i++) {
+    const a = rotation + 2*Math.PI*i/lines
+    const x = Math.cos(a), z = Math.sin(a)
+    curve(0, Math.PI, 64, t => [x*Math.sin(t), Math.cos(t), z*Math.sin(t)])
+  }
+  return { front, back }
+}
+
+function createField() {
+  const gems = []
+  const lanes = Math.random() < .5 ? [-1, 1, 0] : [1, -1, 0]
+  let index = 0
+  const gap = () => random(15, 20) / 18
+  function create(y) {
+    const lane = lanes[index++ % 3]
+    return {
+      y, gap: gap(), lane: lane * .51 + random(-.1, .1),
+      z: random(-.28, .28), size: random(.049, .087),
+      mesh: makeGem(Math.floor(random(0, 3)), palettes[Math.floor(random(0, palettes.length))]),
+      phase: random(0, Math.PI * 2),
+      spin: random(.16, .26) * (Math.random() < .5 ? -1 : 1),
+    }
+  }
+
+  return function update(view, end, dt) {
+    if (!gems.length) {
+      const three = Math.random() < .35
+      const first = view + (three ? random(.13, .17) : random(.2, .3))
+      const step = three ? .35 : .48
+      for (let i = 0; i < (three ? 3 : 2); i++) gems.push(create(first + i * step))
+      for (let y = first - gap(); y > -.1; y -= gap()) gems.unshift(create(y))
+    }
+    for (const gem of gems) gem.y -= dt / 18
+    while (gems.length > 1 && gems[0].y < -.1) gems.shift()
+    while (gems[gems.length - 1].y < end + .1) {
+      const tail = gems[gems.length - 1]
+      gems.push(create(tail.y + tail.gap))
+    }
+    return gems.filter(gem => gem.y > view && gem.y < view + 1)
+  }
+}
+
+function pose(gem, progress, time) {
+  const sway = time * .29 + gem.phase
+  // Reserve a bounding ball for every rotated vertex and the facet stroke.
+  // The remaining horizontal chord narrows towards both poles.
+  const limit = 1 - 1.1 * gem.size - .015
+  const halfHeight = Math.sqrt(limit * limit - gem.z * gem.z)
+  const y = (progress * 2 - 1) * halfHeight
+  const chord = Math.sqrt(Math.max(0, halfHeight * halfHeight - y * y))
+  const x = chord * (gem.lane + .065 * Math.sin(sway))
+  const fade = Math.min(1, progress * 10, (1 - progress) * 10)
+  return { x, y, roll: .21 * Math.sin(sway), alpha: fade * (.56 + .52 * gem.z) }
+}
+
+function createScene(canvas) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const field = createField()
+  let paused = true, reduced = true, frame, last = null, time = 0
+  let radius, height, end, mobile
+  function paint(dt) {
+    const view = window.scrollY / height
+    const grid = wireframe(.12 + time * .02 + window.scrollY * .00002, mobile)
+    ctx.clearRect(-1.1, -1.1, 2.2, 2.2)
+    ctx.lineWidth = 1 / radius
+    ctx.strokeStyle = 'rgba(255,255,255,.038)'
+    ctx.stroke(grid.back)
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(0, 0, 1, 0, 2*Math.PI)
+    ctx.clip()
+    if (!reduced) {
+      const gems = field(view, end, dt).sort((a,b) => a.z - b.z)
+      for (const gem of gems) {
+        const pos = pose(gem, gem.y - view, time)
+        ctx.save()
+        ctx.translate(pos.x, pos.y)
+        ctx.rotate(pos.roll)
+        ctx.scale(gem.size, gem.size)
+        ctx.globalAlpha = pos.alpha
+        draw(ctx, gem.mesh, gem.phase + gem.spin*time, .23 + .35*Math.sin(time*.18))
+        ctx.restore()
+      }
+    }
+    ctx.restore()
+    ctx.strokeStyle = 'rgba(255,255,255,.098)'
+    ctx.stroke(grid.front)
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'
+    ctx.beginPath()
+    ctx.arc(0, 0, 1, 0, 2*Math.PI)
+    ctx.stroke()
   }
 
   function resize() {
-    width = root.clientWidth
-    height = root.clientHeight
-    unit = Math.max(1, window.innerHeight)
-    top = root.getBoundingClientRect().top + window.scrollY
-    slots.forEach(slot => { slot.gem = null })
-  }
-
-  function seed() {
-    const start = Math.max(0, (window.scrollY - top) / unit)
-    const three = Math.random() < .35
-    const first = start + (three ? random(.08, .12) : random(.18, .29))
-    const step = three ? random(.39, .4) : random(.44, .54)
-    for (let i = 0; i < (three ? 3 : 2); i++) gems.push(gemAt(first + i * step, true))
-    const nextLane = sequence
-    // Fill the earlier sections as well when opening a deep link.
-    for (let y = first - nextGap(); y > -.1; y -= nextGap()) {
-      gems.unshift(gemAt(y))
-    }
-    sequence = nextLane
-  }
-
-  function render(slot, gem) {
-    const { canvas, ctx } = slot
-    const side = Math.min(gem.size, width * .15, unit * .13)
-    if (slot.gem !== gem) {
-      slot.gem = gem
-      canvas.parentElement.style.zIndex = gem.foreground ? '2' : '-1'
-      canvas.style.width = canvas.style.height = side + 'px'
-      canvas.style.filter = gem.blur
-      canvas.style.opacity = gem.opacity
-      canvas.style.visibility = 'visible'
-    }
-    const sway = elapsed * .29 + gem.phase
-    const drift = Math.min(width * .04, 48) * Math.sin(sway)
-    const x = Math.max(0, Math.min(width - side, gem.lane * width - side / 2 + drift))
-    const y = gem.y * unit - side / 2
-    canvas.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (.21 * Math.sin(sway)) + 'rad)'
-    draw(ctx, gem.mesh, gem.phase + gem.spin * elapsed, .23 + .35 * Math.sin(elapsed * .18))
+    const width = canvas.clientWidth
+    height = Math.max(1, canvas.clientHeight)
+    mobile = width < 768
+    radius = Math.max(1, Math.min(width, height) * .48)
+    const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5)
+    canvas.width = Math.round(width * ratio)
+    canvas.height = Math.round(height * ratio)
+    ctx.setTransform(radius*ratio, 0, 0, radius*ratio, canvas.width/2, canvas.height/2)
+    end = document.documentElement.scrollHeight / height
+    paint(0)
   }
 
   function tick(now) {
     frame = requestAnimationFrame(tick)
     if (last !== null && now - last < 1000 / 30) return
-    const dt = last === null ? 0 : (now - last) / 1000
+    const dt = last === null ? 0 : Math.min(.1, (now - last) / 1000)
     last = now
-    elapsed += dt
-    if (!gems.length) seed()
-    // Equal speed preserves spacing. Each new gem starts below Contact.
-    for (const gem of gems) gem.y -= dt / secondsPerScreen
-    while (gems.length > 1 && gems[0].y < -.1) gems.shift()
-    while (gems[gems.length - 1].y < height / unit + .1) {
-      const tail = gems[gems.length - 1]
-      gems.push(gemAt(tail.y + tail.gap))
-    }
-    const view = (window.scrollY - top) / unit
-    let used = 0
-    for (const gem of gems) {
-      if (gem.y < view - .075 || gem.y > view + 1.075) continue
-      render(slots[used++], gem)
-      if (used === slots.length) break
-    }
-    for (; used < slots.length; used++) {
-      const slot = slots[used]
-      slot.canvas.style.visibility = 'hidden'
-      slot.gem = null
-    }
+    time += dt
+    paint(dt)
   }
-
   function sync() {
     cancelAnimationFrame(frame)
     last = null
-    if (enabled && !document.hidden) frame = requestAnimationFrame(tick)
+    if (!paused && !reduced && !document.hidden) frame = requestAnimationFrame(tick)
   }
 
-  resize()
-  const bounds = new ResizeObserver(resize)
-  bounds.observe(root)
-  window.addEventListener('resize', resize)
+  const observer = new ResizeObserver(resize)
+  observer.observe(canvas)
+  observer.observe(document.body)
   document.addEventListener('visibilitychange', sync)
   return {
-    setEnabled(value) { enabled = value; sync() },
+    setMotion(stop, reduce) {
+      paused = stop
+      reduced = reduce
+      resize()
+      sync()
+    },
     dispose() {
+      observer.disconnect()
       cancelAnimationFrame(frame)
-      bounds.disconnect()
-      window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', sync)
     },
   }
 }
 
-export default function Crystal() {
-  const enabled = useMotionEnabled()
-  const root = useRef(null)
-  const field = useRef(null)
-
+export default function Crystal({ paused, reduced }) {
+  const canvas = useRef(null)
+  const scene = useRef(null)
   useEffect(() => {
-    if (enabled && !field.current) field.current = createField(root.current)
-    field.current?.setEnabled(enabled)
-  }, [enabled])
-
-  useEffect(() => () => {
-    field.current?.dispose()
-    field.current = null
+    scene.current = createScene(canvas.current)
+    return () => scene.current?.dispose()
   }, [])
-
-  return (
-    <div ref={root} aria-hidden="true" className={styles.field}>
-      {[0, 1, 2].map(slot => (
-        <div key={slot} className={styles.layer}>
-          <canvas width={180} height={180} />
-        </div>
-      ))}
-    </div>
-  )
+  useEffect(() => {
+    scene.current?.setMotion(paused, reduced)
+  }, [paused, reduced])
+  return <div className="globe-background" aria-hidden="true"><canvas ref={canvas} /></div>
 }

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
+import { useRouter } from 'next/router'
+import Crystal from './Crystal'
 
 const Globe = dynamic(() => import('./GlobeBackground'), { ssr: false })
 const Motion = createContext(false)
@@ -10,6 +12,7 @@ export function useMotionEnabled() {
 }
 
 export function MotionProvider({ children }) {
+  const { pathname } = useRouter()
   const [reduced, setReduced] = useState(true)
   const [paused, setPaused] = useState(false)
 
@@ -23,7 +26,11 @@ export function MotionProvider({ children }) {
 
   return (
     <Motion.Provider value={!reduced && !paused}>
-      <Globe paused={paused || reduced} />
+      {pathname === '/' ? (
+        <Crystal paused={paused} reduced={reduced} />
+      ) : (
+        <Globe paused={paused || reduced} />
+      )}
       <div data-paused={paused || reduced}>
         {children}
         {!reduced && (
