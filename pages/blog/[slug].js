@@ -1,4 +1,5 @@
 import React from 'react';
+import ArticleAudio from '../../components/ArticleAudio';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -98,6 +99,7 @@ export default function BlogPost({ post }) {
                 </div>
               )}
               <p className={styles.dek}>{post.excerpt}</p>
+              <ArticleAudio key={post.slug} post={post} />
             </header>
 
             <div className={styles.body}>
