@@ -5,6 +5,10 @@ import dynamic from 'next/dynamic'
 const Globe = dynamic(() => import('./GlobeBackground'), { ssr: false })
 const Motion = createContext(false)
 
+export function useMotionEnabled() {
+  return useContext(Motion)
+}
+
 export function MotionProvider({ children }) {
   const [reduced, setReduced] = useState(true)
   const [paused, setPaused] = useState(false)

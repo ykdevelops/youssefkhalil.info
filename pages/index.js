@@ -7,6 +7,7 @@ import Education from '../components/Education'
 import Blog from '../components/Blog'
 import WorkExperience from '../components/WorkExperience'
 import Contact from '../components/Contact'
+import Crystal from '../components/Crystal'
 import StickyNav from '../components/StickyNav'
 
 export default function Home() {
@@ -88,6 +89,7 @@ export default function Home() {
           </div>
         )}
 
+        <Crystal />
         <Intro />
 
         <Education />
