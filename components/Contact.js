@@ -203,7 +203,7 @@ export default function Contact() {
                                 ref={openButton}
                                 aria-controls="contact-form-panel"
                             >
-                                Get in touch
+                                Send Youssef an email
                             </button>
                         </div>
                     )}

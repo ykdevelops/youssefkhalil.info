@@ -97,7 +97,10 @@
 }
 
 .contactOpenFormButton {
-  padding: 1rem 2rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1rem clamp(.75rem, 4vw, 2rem);
+  text-wrap: balance;
   background: linear-gradient(90deg, #ff6b35, #ff8c42, #ff6b35, #ff8c42);
   background-size: 300% 100%;
   border: none;
