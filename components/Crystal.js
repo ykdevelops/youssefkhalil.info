@@ -79,6 +79,8 @@ function createField(root) {
 
   let width, height, unit, top, frame, last = null, elapsed = 0
   let enabled = false
+  const secondsPerScreen = 18
+  const nextGap = () => random(15, 20) / secondsPerScreen
   const gems = []
   const lanes = Math.random() < .5 ? [.15, .85, .48] : [.85, .15, .52]
   let sequence = 0
@@ -95,7 +97,7 @@ function createField(root) {
       blur: foreground ? 'blur(3px)' : far ? 'blur(.5px)' : 'none',
       spin: random(.16, .26) * (Math.random() < .5 ? -1 : 1),
       phase: random(0, Math.PI * 2),
-      gap: random(.43, .64),
+      gap: nextGap(),
     }
   }
 
@@ -113,10 +115,9 @@ function createField(root) {
     const first = start + (three ? random(.08, .12) : random(.18, .29))
     const step = three ? random(.39, .4) : random(.44, .54)
     for (let i = 0; i < (three ? 3 : 2); i++) gems.push(gemAt(first + i * step, true))
-    if (!three) gems[1].gap = .63
     const nextLane = sequence
     // Fill the earlier sections as well when opening a deep link.
-    for (let y = first - .6; y > -.1; y -= random(.43, .64)) {
+    for (let y = first - nextGap(); y > -.1; y -= nextGap()) {
       gems.unshift(gemAt(y))
     }
     sequence = nextLane
@@ -149,7 +150,7 @@ function createField(root) {
     elapsed += dt
     if (!gems.length) seed()
     // Equal speed preserves spacing. Each new gem starts below Contact.
-    for (const gem of gems) gem.y -= dt / 18
+    for (const gem of gems) gem.y -= dt / secondsPerScreen
     while (gems.length > 1 && gems[0].y < -.1) gems.shift()
     while (gems[gems.length - 1].y < height / unit + .1) {
       const tail = gems[gems.length - 1]
