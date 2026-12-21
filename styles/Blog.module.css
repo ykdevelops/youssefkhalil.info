@@ -33,7 +33,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--md-sys-shape-corner-medium);
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+    linear-gradient(145deg, rgba(42, 34, 80, 0.76), rgba(30, 25, 61, 0.82));
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
   transition:
     transform 0.25s ease,
