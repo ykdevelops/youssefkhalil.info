@@ -190,8 +190,12 @@ export default function Contact() {
 
                 {/* Right Column */}
                 <div className={styles.contactRightColumn}>
-                    <p className={styles.contactThankYou}>Thank you for exploring my portfolio!</p>
-                    <h2 className={styles.contactHeadline}>How can I help you?</h2>
+                    {!isFormOpen && (
+                        <>
+                            <p className={styles.contactThankYou}>Thank you for exploring my portfolio!</p>
+                            <h2 className={styles.contactHeadline}>How can I help you?</h2>
+                        </>
+                    )}
 
                     {/* Trigger (opens form) */}
                     {!isFormOpen && (

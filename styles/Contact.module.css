@@ -453,7 +453,8 @@
 }
 
 
-.contactOpenFormButton, .contactSubmitButton { color: var(--action-ink); min-height: 44px; }
+.contactOpenFormButton { color: white; min-height: 44px; }
+.contactSubmitButton { color: var(--action-ink); min-height: 44px; }
 .contactFormInput, .contactFormTextarea { border-color: #c4b5fd; }
 .contactFormMessageSuccess, .contactFormMessageError { color: white; }
 .contactHeadline, .contactThankYou { line-height: 1.3; }
