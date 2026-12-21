@@ -90,8 +90,8 @@ export default function Home() {
 
         <Intro />
 
-        <WorkExperience />
         <Education />
+        <WorkExperience />
         <Blog />
         <Contact />
       </main>

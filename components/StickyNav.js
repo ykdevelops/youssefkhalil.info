@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import styles from '../styles/StickyNav.module.css'
 
-const sections = ['intro', 'work', 'education', 'blog', 'contact']
+const sections = ['intro', 'education', 'work', 'blog', 'contact']
 
 export default function StickyNav() {
   const [idle, setIdle] = useState(false)
