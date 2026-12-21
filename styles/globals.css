@@ -27,9 +27,17 @@
   --color-text-muted: rgb(218, 218, 218);
   --color-text-subtle: rgb(180, 180, 180);
 
-  /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  /* Material 3 shape scale, shared across all viewport sizes. */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
+  --md-sys-shape-corner-full: 9999px;
 
   /* Typography */
   --text-letter-spacing: -0.011em;
@@ -498,7 +506,7 @@ p {
   background: #332f5b;
   color: white;
   border: 1px solid #c4b5fd;
-  border-radius: var(--radius-sm);
+  border-radius: var(--md-sys-shape-corner-full);
 }
 .skip-link { top: 1rem; left: 1rem; padding: .75rem; }
 .skip-link:not(:focus) { transform: translateY(-200%); }
@@ -507,7 +515,7 @@ p {
   right: 1rem;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: var(--md-sys-shape-corner-full);
   cursor: pointer;
 }
 [data-paused="true"] *, [data-paused="true"] *::before, [data-paused="true"] *::after {

@@ -30,7 +30,7 @@
   gap: 0.35rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: rgba(255, 255, 255, 0.04);
   transition:
     color 0.2s ease,

@@ -11,7 +11,7 @@
   margin-bottom: 3rem;
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-md);
+  border-radius: var(--md-sys-shape-corner-extra-large);
   background: rgba(18, 18, 38, 0.78);
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.2);
   -webkit-backdrop-filter: blur(16px);
@@ -29,7 +29,7 @@
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--radius-md);
+  border-radius: var(--md-sys-shape-corner-large);
   margin-bottom: 1.25rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
@@ -49,7 +49,7 @@
 .category {
   padding: 0.3rem 0.65rem;
   border: 1px solid rgba(255, 140, 66, 0.35);
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: rgba(255, 107, 53, 0.12);
   color: #ffb38f;
   font-size: 0.72rem;
@@ -118,7 +118,7 @@
 .inlineCode {
   padding: 0.1em 0.35em;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.3rem;
+  border-radius: var(--md-sys-shape-corner-extra-small);
   background: rgba(255, 255, 255, 0.08);
   color: white;
   font-size: 0.9em;
@@ -143,7 +143,7 @@
   bottom: 0.15em;
   left: 0;
   width: 3px;
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: linear-gradient(#ff8c42, #ff6b35);
 }
 
@@ -190,7 +190,7 @@
   margin: 1.75rem 0 2.25rem;
   padding: 1.5rem;
   border: 1px solid rgba(255, 140, 66, 0.2);
-  border-radius: var(--radius-md);
+  border-radius: var(--md-sys-shape-corner-large);
   background:
     radial-gradient(circle at top right, rgba(255, 107, 53, 0.1), transparent 40%),
     rgba(255, 255, 255, 0.045);
@@ -199,7 +199,7 @@
 
 .flowItem {
   padding: 0.35rem 0.65rem;
-  border-radius: 0.45rem;
+  border-radius: var(--md-sys-shape-corner-small);
   background: rgba(255, 255, 255, 0.06);
   color: white;
   font-size: 0.9375rem;
@@ -254,7 +254,7 @@
 
   .readingPanel {
     padding: 1.25rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--md-sys-shape-corner-large);
   }
 
   .header {
@@ -289,6 +289,7 @@
 }
 
 .tableWrap {
+  border-radius: var(--md-sys-shape-corner-medium);
   overflow-x: auto;
   margin: 1.5rem 0;
 }

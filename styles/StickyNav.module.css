@@ -29,7 +29,7 @@
   align-items: center;
   padding: 0.5rem 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   background: rgba(69,66,112,.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -40,7 +40,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.4rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full);
   font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.9);
   text-decoration: none;
@@ -93,6 +93,6 @@
     pointer-events: none;
   }
   .stickyWrap:has(:focus-visible) { transition: none; }
-  .inner { gap: 0; flex-wrap: wrap; padding: .125rem; border-radius: 1.5rem; }
+  .inner { gap: 0; flex-wrap: wrap; padding: .125rem; border-radius: var(--md-sys-shape-corner-large-increased); }
   .navLink { padding: .25rem clamp(.275rem, 1.4vw, 1rem); font-size: .875rem; }
 }

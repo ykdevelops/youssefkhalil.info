@@ -38,6 +38,7 @@
 }
 
 .workLogo {
+  border-radius: var(--md-sys-shape-corner-small);
   margin-right: 0rem;
   flex-shrink: 0;
   width: clamp(80px, 12vw, 150px);
@@ -92,6 +93,7 @@
 }
 
 .learnMoreButton {
+  border-radius: var(--md-sys-shape-corner-full);
   background-color: transparent;
   color: var(--color-text-muted);
   border: none;
@@ -126,7 +128,7 @@
     padding-bottom: 1.5rem;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    border-radius: var(--md-sys-shape-corner-medium);
     backdrop-filter: blur(10px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     gap: 0.5rem;
@@ -346,7 +348,7 @@
     padding-bottom: 1.5rem;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    border-radius: var(--md-sys-shape-corner-medium);
     backdrop-filter: blur(10px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     gap: 0.5rem;
@@ -423,7 +425,7 @@
     height: clamp(60px, 4vw, 75px);
     object-fit: contain;
     flex-shrink: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--md-sys-shape-corner-small);
     background: rgba(255, 255, 255, 0.03);
     padding: 0.25rem;
   }
@@ -493,7 +495,7 @@
     letter-spacing: -0.02em;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
+    border-radius: var(--md-sys-shape-corner-medium);
     backdrop-filter: blur(10px);
     transition: all 0.3s ease;
     margin-bottom: 0;

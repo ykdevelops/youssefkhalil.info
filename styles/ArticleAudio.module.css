@@ -12,7 +12,7 @@
   min-height: 44px;
   margin: 0;
   border: 1px solid rgba(255, 255, 255, .35);
-  border-radius: 24px;
+  border-radius: var(--md-sys-shape-corner-full);
   font: inherit;
   font-weight: 600;
   font-size: .94rem;

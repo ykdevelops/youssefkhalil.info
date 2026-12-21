@@ -23,7 +23,7 @@
   bottom: calc(var(--line-cap) - var(--line-extra-bottom));
   width: 2px;
   background: rgba(255, 255, 255, 0.25);
-  border-radius: 1px;
+  border-radius: var(--md-sys-shape-corner-full);
 }
 
 /* Desktop: pull the line up by ~30px (extend upward) */
@@ -83,7 +83,7 @@
   width: var(--node-size);
   height: var(--node-size);
   margin-top: var(--node-offset);
-  border-radius: 50%;
+  border-radius: var(--md-sys-shape-corner-full);
   background: var(--color-bg-primary, #3f3d6b);
   border: var(--node-border) solid;
   box-sizing: border-box;
@@ -132,7 +132,7 @@
   height: 4rem;
   object-fit: contain;
   margin-top: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--md-sys-shape-corner-small);
   background: rgba(255, 255, 255, 0.06);
 }
 
