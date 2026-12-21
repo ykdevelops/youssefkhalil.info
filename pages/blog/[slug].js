@@ -100,6 +100,11 @@ export default function BlogPost({ post }) {
               )}
               <p className={styles.dek}>{post.excerpt}</p>
               <ArticleAudio key={post.slug} post={post} />
+              {post.narrationCredit && (
+                <small style={{ display: 'block', marginTop: '0.6rem', color: 'var(--color-text-muted)' }}>
+                  AI narration · {post.narrationCredit}
+                </small>
+              )}
             </header>
 
             <div className={styles.body}>
