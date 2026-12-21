@@ -83,7 +83,7 @@ export default function ArticleAudio({ post }) {
         onEnded={stop} onError={() => setFailed(true)} />
       <button type="button" onClick={toggle} className={styles.primary}>
         <Icon aria-hidden="true" size={18} />
-        {playing ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen to this article'}
+        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}> to this article</span></span>}
       </button>
       {state !== 'idle' && (
         <>
@@ -97,10 +97,11 @@ export default function ArticleAudio({ post }) {
               audio.current.currentTime = Number(event.target.value);
               setPosition(audio.current.currentTime);
             }} />
-          <span style={{ color: '#ffceb4', fontVariantNumeric: 'tabular-nums' }}>{clock(position)} / {clock(duration)}</span>
+          <span className={styles.time}>{clock(position)} / {clock(duration)}</span>
         </>
       )}
-      <select aria-label="Narration speed" className={styles.speed} value={rate}
+      <div className={styles.rate}>
+        <select aria-label="Narration speed" className={styles.speed} value={rate}
         onChange={event => {
           const speed = Number(event.target.value);
           setRate(speed);
@@ -108,7 +109,8 @@ export default function ArticleAudio({ post }) {
           audio.current.playbackRate = speed;
         }}>
         {[0.75, 1, 1.25, 1.5, 1.75, 2].map(speed => <option key={speed} value={speed}>{speed}×</option>)}
-      </select>
+        </select>
+      </div>
       {error && <span role="status" className={styles.note}>{error}</span>}
     </div>
   );
@@ -184,7 +186,7 @@ function BrowserVoice({ post }) {
     <div role="group" aria-label="Article narration" className={styles.player}>
       <button type="button" onClick={toggle} className={styles.primary}>
         <Icon aria-hidden="true" size={18} />
-        {playing ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen to this article'}
+        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}> to this article</span></span>}
       </button>
       {state !== 'idle' && (
         <>
@@ -202,14 +204,16 @@ function BrowserVoice({ post }) {
             }} />
         </>
       )}
-      <select aria-label="Narration speed" className={styles.speed} value={rate}
+      <div className={styles.rate}>
+        <select aria-label="Narration speed" className={styles.speed} value={rate}
         onChange={event => {
           const speed = Number(event.target.value);
           setRate(speed);
           if (playing) speak(index, speed);
         }}>
         {[0.75, 1, 1.25, 1.5, 1.75, 2].map(speed => <option key={speed} value={speed}>{speed}×</option>)}
-      </select>
+        </select>
+      </div>
       {error && <span role="status" className={styles.note}>{error}</span>}
     </div>
   );

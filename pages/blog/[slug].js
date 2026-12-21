@@ -99,12 +99,9 @@ export default function BlogPost({ post }) {
                 </div>
               )}
               <p className={styles.dek}>{post.excerpt}</p>
-              <ArticleAudio key={post.slug} post={post} />
-              {post.narrationCredit && (
-                <small style={{ display: 'block', marginTop: '0.6rem', color: 'var(--color-text-muted)' }}>
-                  AI narration · {post.narrationCredit}
-                </small>
-              )}
+              <div style={{ containerType: 'inline-size' }}>
+                <ArticleAudio key={post.slug} post={post} />
+              </div>
             </header>
 
             <div className={styles.body}>
@@ -198,6 +195,11 @@ export default function BlogPost({ post }) {
             <Link href="/" className={pageStyles.blogPageNavLink}>
               ← Home
             </Link>
+            {post.narrationCredit && (
+              <a href="https://elevenlabs.io" style={{ marginInlineStart: 'auto', color: 'var(--color-text-muted)', fontSize: '.8rem' }}>
+                Audio by ElevenLabs
+              </a>
+            )}
           </nav>
         </article>
       </main>
