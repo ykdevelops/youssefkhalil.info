@@ -81,9 +81,10 @@ export default function ArticleAudio({ post }) {
         onPlay={() => setState('playing')}
         onPause={() => setState(current => current === 'playing' ? 'paused' : current)}
         onEnded={stop} onError={() => setFailed(true)} />
-      <button type="button" onClick={toggle} className={styles.primary}>
+      <button type="button" onClick={toggle} className={styles.primary}
+        aria-label={state === 'idle' ? post.audioLabel : undefined}>
         <Icon aria-hidden="true" size={18} />
-        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}> to this article</span></span>}
+        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}>{(post.audioLabel || 'Listen to this article').slice('Listen'.length)}</span></span>}
       </button>
       {state !== 'idle' && (
         <>
@@ -184,9 +185,10 @@ function BrowserVoice({ post }) {
   const Icon = playing ? FiPause : state === 'paused' ? FiPlay : FiHeadphones;
   return (
     <div role="group" aria-label="Article narration" className={styles.player}>
-      <button type="button" onClick={toggle} className={styles.primary}>
+      <button type="button" onClick={toggle} className={styles.primary}
+        aria-label={state === 'idle' ? post.audioLabel : undefined}>
         <Icon aria-hidden="true" size={18} />
-        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}> to this article</span></span>}
+        {playing ? 'Pause' : state === 'paused' ? 'Resume' : <span>Listen<span className={styles.detail}>{(post.audioLabel || 'Listen to this article').slice('Listen'.length)}</span></span>}
       </button>
       {state !== 'idle' && (
         <>

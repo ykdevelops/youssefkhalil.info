@@ -99,12 +99,24 @@ export default function BlogPost({ post }) {
                 </div>
               )}
               <p className={styles.dek}>{post.excerpt}</p>
-              <div style={{ containerType: 'inline-size' }}>
-                <ArticleAudio key={post.slug} post={post} />
-              </div>
+              {!post.introduction && (
+                <div style={{ containerType: 'inline-size' }}>
+                  <ArticleAudio key={post.slug} post={post} />
+                </div>
+              )}
             </header>
 
             <div className={styles.body}>
+              {post.introduction && (
+                <>
+                  {post.introduction.map((block, i) => (
+                    <p key={i} className={styles.paragraph}>{renderInlineContent(block.content)}</p>
+                  ))}
+                  <div style={{ containerType: 'inline-size' }}>
+                    <ArticleAudio key={post.slug} post={post} />
+                  </div>
+                </>
+              )}
               {post.body.map((block, i) => {
                 switch (block.type) {
                 case 'heading':
