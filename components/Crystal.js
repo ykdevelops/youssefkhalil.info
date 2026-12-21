@@ -64,116 +64,155 @@ function draw(ctx, gem, angle, tilt) {
   }
 }
 
-function floatOnce(layer, canvas) {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
-  const random = (min, max) => min + Math.random() * (max - min)
-  const gem = makeGem(Math.floor(random(0, 3)), palettes[Math.floor(random(0, palettes.length))])
-  const depth = Math.random()
-  const foreground = depth > .95
-  const far = depth < .7
-  const lane = foreground ? (Math.random() < .5 ? .04 : .96) : random(.08, .92)
-  const speed = random(44, 58)
-  const spin = random(.16, .26) * (Math.random() < .5 ? -1 : 1)
-  const phase = random(0, Math.PI * 2)
-  const delay = random(30000, 65000)
-  const size = far ? random(38, 58) : foreground ? 110 : random(64, 88)
-  let width, height, side, elapsed = 0, last = 0, frame, timer, started = null
-  let remaining = delay, enabled = true
-  let visible = false, done = false
-  layer.style.zIndex = foreground ? '2' : '-1'
-  canvas.style.opacity = foreground ? '.14' : far ? '.42' : '.72'
-  canvas.style.filter = foreground ? 'blur(3px)' : far ? 'blur(.6px)' : 'none'
-  canvas.style.visibility = 'hidden'
+const random = (min, max) => min + Math.random() * (max - min)
+
+function createField(root) {
+  // The crystals travel in page space. Only the three nearest the viewport
+  // need rendering, even on long pages with many screens of content.
+  const slots = Array.from(root.querySelectorAll('canvas'), canvas => {
+    const ctx = canvas.getContext('2d')
+    const scale = canvas.width / 2
+    ctx?.setTransform(scale * .81, 0, 0, scale * .81, scale, scale)
+    return { canvas, ctx }
+  })
+  if (slots.some(slot => !slot.ctx)) return
+
+  let width, height, unit, top, frame, last = null, elapsed = 0
+  let enabled = false
+  const gems = []
+  const lanes = Math.random() < .5 ? [.15, .85, .48] : [.85, .15, .52]
+  let sequence = 0
+  function gemAt(y, initial = false) {
+    const lane = lanes[sequence++ % lanes.length]
+    const foreground = !initial && lane !== lanes[2] && Math.random() < .075
+    const far = lane === lanes[2] || Math.random() < .62
+    return {
+      y, foreground,
+      lane: foreground ? (lane < .5 ? .045 : .955) : lane + random(-.075, .075),
+      mesh: makeGem(Math.floor(random(0, 3)), palettes[Math.floor(random(0, palettes.length))]),
+      size: foreground ? 96 : far ? random(38, 57) : random(60, 80),
+      opacity: foreground ? .12 : far ? .37 : .62,
+      blur: foreground ? 'blur(3px)' : far ? 'blur(.5px)' : 'none',
+      spin: random(.16, .26) * (Math.random() < .5 ? -1 : 1),
+      phase: random(0, Math.PI * 2),
+      gap: random(.43, .64),
+    }
+  }
 
   function resize() {
-    width = layer.clientWidth
-    height = layer.clientHeight
-    side = Math.min(size, width * .16)
-    canvas.style.width = canvas.style.height = side + 'px'
-    const scale = canvas.width / 2
-    ctx.setTransform(scale * .81, 0, 0, scale * .81, scale, scale)
+    width = root.clientWidth
+    height = root.clientHeight
+    unit = Math.max(1, window.innerHeight)
+    top = root.getBoundingClientRect().top + window.scrollY
+    slots.forEach(slot => { slot.gem = null })
+  }
+
+  function seed() {
+    const start = Math.max(0, (window.scrollY - top) / unit)
+    const three = Math.random() < .35
+    const first = start + (three ? random(.08, .12) : random(.18, .29))
+    const step = three ? random(.39, .4) : random(.44, .54)
+    for (let i = 0; i < (three ? 3 : 2); i++) gems.push(gemAt(first + i * step, true))
+    if (!three) gems[1].gap = .63
+    const nextLane = sequence
+    // Fill the earlier sections as well when opening a deep link.
+    for (let y = first - .6; y > -.1; y -= random(.43, .64)) {
+      gems.unshift(gemAt(y))
+    }
+    sequence = nextLane
+  }
+
+  function render(slot, gem) {
+    const { canvas, ctx } = slot
+    const side = Math.min(gem.size, width * .15, unit * .13)
+    if (slot.gem !== gem) {
+      slot.gem = gem
+      canvas.parentElement.style.zIndex = gem.foreground ? '2' : '-1'
+      canvas.style.width = canvas.style.height = side + 'px'
+      canvas.style.filter = gem.blur
+      canvas.style.opacity = gem.opacity
+      canvas.style.visibility = 'visible'
+    }
+    const sway = elapsed * .29 + gem.phase
+    const drift = Math.min(width * .04, 48) * Math.sin(sway)
+    const x = Math.max(0, Math.min(width - side, gem.lane * width - side / 2 + drift))
+    const y = gem.y * unit - side / 2
+    canvas.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (.21 * Math.sin(sway)) + 'rad)'
+    draw(ctx, gem.mesh, gem.phase + gem.spin * elapsed, .23 + .35 * Math.sin(elapsed * .18))
   }
 
   function tick(now) {
-    if (!last) last = now
-    const delta = now - last
-    if (delta >= 1000 / 30) {
-      last = now
-      elapsed += delta
-      if (height > 0) {
-        const t = elapsed / 1000
-        const y = height - speed * t
-        if (y <= -side) {
-          canvas.style.visibility = 'hidden'
-          done = true
-          return
-        }
-        const drift = Math.min(width * .045, 48) * Math.sin(phase + t * .29)
-        const x = Math.max(0, Math.min(width - side, lane * width - side / 2 + drift))
-        canvas.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (.21 * Math.sin(t * .32 + phase)) + 'rad)'
-        if (visible) {
-          draw(ctx, gem, phase + spin * t, .23 + .35 * Math.sin(t * .18))
-          canvas.style.visibility = 'visible'
-        }
-      }
-    }
     frame = requestAnimationFrame(tick)
+    if (last !== null && now - last < 1000 / 30) return
+    const dt = last === null ? 0 : (now - last) / 1000
+    last = now
+    elapsed += dt
+    if (!gems.length) seed()
+    // Equal speed preserves spacing. Each new gem starts below Contact.
+    for (const gem of gems) gem.y -= dt / 18
+    while (gems.length > 1 && gems[0].y < -.1) gems.shift()
+    while (gems[gems.length - 1].y < height / unit + .1) {
+      const tail = gems[gems.length - 1]
+      gems.push(gemAt(tail.y + tail.gap))
+    }
+    const view = (window.scrollY - top) / unit
+    let used = 0
+    for (const gem of gems) {
+      if (gem.y < view - .075 || gem.y > view + 1.075) continue
+      render(slots[used++], gem)
+      if (used === slots.length) break
+    }
+    for (; used < slots.length; used++) {
+      const slot = slots[used]
+      slot.canvas.style.visibility = 'hidden'
+      slot.gem = null
+    }
   }
 
   function sync() {
     cancelAnimationFrame(frame)
-    clearTimeout(timer)
-    if (started !== null) remaining -= performance.now() - started
-    started = null
-    last = 0
-    if (document.hidden || !enabled || done) return
-    if (remaining <= 0) {
-      frame = requestAnimationFrame(tick)
-      return
-    }
-    started = performance.now()
-    timer = setTimeout(() => {
-      started = null
-      remaining = 0
-      frame = requestAnimationFrame(tick)
-    }, remaining)
+    last = null
+    if (enabled && !document.hidden) frame = requestAnimationFrame(tick)
   }
 
   resize()
   const bounds = new ResizeObserver(resize)
-  bounds.observe(layer)
-  const viewport = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting }, { rootMargin: '100px' })
-  viewport.observe(canvas)
+  bounds.observe(root)
+  window.addEventListener('resize', resize)
   document.addEventListener('visibilitychange', sync)
-  return { setEnabled(value) { enabled = value; sync() }, dispose() {
-    clearTimeout(timer)
-    cancelAnimationFrame(frame)
-    document.removeEventListener('visibilitychange', sync)
-    bounds.disconnect()
-    viewport.disconnect()
-  } }
+  return {
+    setEnabled(value) { enabled = value; sync() },
+    dispose() {
+      cancelAnimationFrame(frame)
+      bounds.disconnect()
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', sync)
+    },
+  }
 }
 
 export default function Crystal() {
   const enabled = useMotionEnabled()
-  const layer = useRef(null)
-  const canvas = useRef(null)
-  const flight = useRef(null)
+  const root = useRef(null)
+  const field = useRef(null)
 
   useEffect(() => {
-    if (enabled && !flight.current) flight.current = floatOnce(layer.current, canvas.current)
-    flight.current?.setEnabled(enabled)
+    if (enabled && !field.current) field.current = createField(root.current)
+    field.current?.setEnabled(enabled)
   }, [enabled])
 
   useEffect(() => () => {
-    flight.current?.dispose()
-    flight.current = null
+    field.current?.dispose()
+    field.current = null
   }, [])
 
   return (
-    <div ref={layer} aria-hidden="true" className={styles.layer}>
-      <canvas ref={canvas} width={240} height={240} />
+    <div ref={root} aria-hidden="true" className={styles.field}>
+      {[0, 1, 2].map(slot => (
+        <div key={slot} className={styles.layer}>
+          <canvas width={180} height={180} />
+        </div>
+      ))}
     </div>
   )
 }
