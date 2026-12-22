@@ -143,8 +143,15 @@ function createGlobeGeometry(config) {
   return geometry
 }
 
-export default function GlobeBackground({ paused }) {
+export default function GlobeBackground({ paused, reduced = false, createInterior }) {
   const mountRef = useRef(null)
+  const pausedRef = useRef(paused)
+  const syncRef = useRef(null)
+  pausedRef.current = paused
+
+  useEffect(() => {
+    syncRef.current?.()
+  }, [paused])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -272,6 +279,9 @@ export default function GlobeBackground({ paused }) {
     )
 
     scene.add(globe)
+    // Interior objects share the original camera, sphere and renderer.
+    const interior = reduced ? null : createInterior?.(scene, camera)
+    let viewportHeight = initialSize.height
 
     /*
      * SCROLL STATE
@@ -342,6 +352,7 @@ export default function GlobeBackground({ paused }) {
         nextIsMobile
       )
 
+      viewportHeight = height
       camera.aspect =
         width / height
 
@@ -356,7 +367,10 @@ export default function GlobeBackground({ paused }) {
         height,
         false
       )
-      if (paused) renderer.render(scene, camera)
+      if (pausedRef.current) {
+        interior?.update(0, config, viewportHeight)
+        renderer.render(scene, camera)
+      }
     }
 
     const resizeObserver =
@@ -387,7 +401,7 @@ export default function GlobeBackground({ paused }) {
 
       previousTime = time
 
-      if (!paused) {
+      if (!pausedRef.current) {
         /*
          * Frame-rate-independent scroll smoothing.
          */
@@ -415,12 +429,13 @@ export default function GlobeBackground({ paused }) {
           scrollRotation
       }
 
+      interior?.update(pausedRef.current ? 0 : delta, config, viewportHeight)
       renderer.render(
         scene,
         camera
       )
 
-      if (!paused) animationFrame = requestAnimationFrame(animate)
+      if (!pausedRef.current) animationFrame = requestAnimationFrame(animate)
     }
 
     /*
@@ -434,10 +449,13 @@ export default function GlobeBackground({ paused }) {
       }
     )
 
-    animationFrame =
-      requestAnimationFrame(
-        animate
-      )
+    const sync = () => {
+      cancelAnimationFrame(animationFrame)
+      previousTime = performance.now()
+      animationFrame = requestAnimationFrame(animate)
+    }
+    syncRef.current = sync
+    sync()
 
     /*
      * CLEANUP
@@ -455,6 +473,8 @@ export default function GlobeBackground({ paused }) {
 
       resizeObserver.disconnect()
 
+      syncRef.current = null
+      interior?.dispose()
       scene.remove(globe)
 
       geometry.dispose()
@@ -464,7 +484,7 @@ export default function GlobeBackground({ paused }) {
 
       renderer.domElement.remove()
     }
-  }, [paused])
+  }, [createInterior, reduced])
 
   return (
     <div
