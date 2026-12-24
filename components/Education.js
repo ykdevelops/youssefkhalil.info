@@ -1,5 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { SiTryhackme } from 'react-icons/si';
+import { FiArrowUpRight, FiCheckCircle, FiChevronDown } from 'react-icons/fi';
 import homeStyles from '../styles/Home.module.css';
 import styles from '../styles/Education.module.css';
 import { educationEntries } from '../lib/education';
@@ -121,8 +123,60 @@ function CourseworkList({ categories, scrollRef }) {
   );
 }
 
+function LabLink({ path, children, className }) {
+  return (
+    <a className={className} href={`https://tryhackme.com/${path}`} target="_blank" rel="noopener noreferrer">
+      {children}
+      <FiArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
+
+function TryHackMeLabs({ labs, scrollRef }) {
+  const roomCount = labs.reduce((total, group) => total + group.rooms.length, 0);
+
+  return (
+    <div className={styles.courseworkSection}>
+      <div className={styles.courseworkHeader}>
+        <div>
+          <h3 className={styles.courseworkTitle}>Fundamentals of Cybersecurity</h3>
+          <p className={styles.courseworkSummary}>University of Ottawa · SEC 5100</p>
+        </div>
+        <span className={styles.courseCount}>{roomCount} rooms completed</span>
+      </div>
+      <div ref={scrollRef} className={styles.courseworkScroll} role="region" aria-label="TryHackMe rooms by module" tabIndex={0}>
+        {labs.map(({ number, title, sources, rooms }) => (
+          <details key={number} className={styles.labModule} open={number === 1}>
+            <summary>
+              <span className={styles.labNumber} aria-label={`Module ${number}`}>
+                {String(number).padStart(2, '0')}
+              </span>
+              <span>{title}</span>
+              <span className={styles.labCount}>{rooms.length} {rooms.length === 1 ? 'room' : 'rooms'}</span>
+              <FiChevronDown aria-hidden="true" />
+            </summary>
+            {sources?.map(([label, path]) => (
+              <LabLink key={path} className={styles.labSource} path={path}>{label}</LabLink>
+            ))}
+            <ul className={styles.courseList}>
+              {rooms.map(([name, slug]) => (
+                <li key={slug}>
+                  <LabLink className={styles.labRoom} path={`room/${slug}`}>
+                    <FiCheckCircle aria-hidden="true" />
+                    <span>{name}</span>
+                  </LabLink>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function EducationDetail({ entry, scrollRef, mobile = false }) {
-  const hasCoursework = entry.coursework.length > 0;
+  const hasCoursework = entry.coursework?.length > 0;
 
   return (
     <article
@@ -130,6 +184,7 @@ function EducationDetail({ entry, scrollRef, mobile = false }) {
       aria-label={`${entry.name} details`}
     >
       <div key={entry.id} className={styles.detailContent}>
+        {entry.labs && <TryHackMeLabs labs={entry.labs} scrollRef={scrollRef} />}
         {hasCoursework && (
           <CourseworkList categories={entry.coursework} scrollRef={scrollRef} />
         )}
@@ -210,13 +265,17 @@ export default function Education() {
                     aria-pressed={isMobile ? undefined : isSelected}
                     aria-expanded={isMobile ? isSelected : undefined}
                   >
-                    <Image
-                      src={entry.logo}
-                      alt=""
-                      width={72}
-                      height={72}
-                      className={styles.cardLogo}
-                    />
+                    {entry.labs ? (
+                      <SiTryhackme className={`${styles.cardLogo} ${styles.labLogo}`} aria-hidden="true" />
+                    ) : (
+                      <Image
+                        src={entry.logo}
+                        alt=""
+                        width={72}
+                        height={72}
+                        className={styles.cardLogo}
+                      />
+                    )}
                     <span className={styles.cardText}>
                       <span className={styles.cardName}>{entry.cardLabel}</span>
                       {entry.qualifications.map((qualification) => (
